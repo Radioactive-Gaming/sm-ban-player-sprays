@@ -20,10 +20,10 @@
 #include <sourcemod>
 
 #define PLUGIN_NAME        "Banned Sprays"
-#define PLUGIN_AUTHOR      "TnTSCS aka ClarkKent, X8ETr1x, burlindw"
+#define PLUGIN_AUTHOR      "TnTSCS aka ClarkKent, X8ETr1x, burlindw, TheOGCaptainUndies"
 #define PLUGIN_URL         "https://github.com/Radioactive-Gaming/sm-ban-player-sprays"
 #define PLUGIN_DESCRIPTION "Delete sprays and ban players from using sprays"
-#define PLUGIN_VERSION     "1.0.1"
+#define PLUGIN_VERSION     "1.1.0"
 
 public Plugin myinfo = {
     name        = PLUGIN_NAME,
@@ -48,7 +48,7 @@ public Plugin myinfo = {
 #define CMD_UNBANSPRAY  "sm_unbanspray"
 #define CMD_BANSPRAYID  "sm_banspray_steamid"
 
-#define STEAMID64_LENGTH   18
+#define STEAMID64_LENGTH   32
 #define LOCATION_MAXLENGTH 30
 
 enum SprayPermission {
@@ -135,7 +135,7 @@ public void OnPluginStart()
     g_convar_assume_banned    = CreateConVar("sm_bannedsprays_assume_banned", "0", "Assume clients are banned while waiting for the database to load their status");
 
     // This regular expression may be reused multiple times.
-    g_regex_steamid64 = CompileRegex("[0-9]{17}");
+    g_regex_steamid64 = CompileRegex("^[0-9]{17}$");
     if (g_regex_steamid64 == INVALID_HANDLE)
     {
         LogError("Failed to compile regular expression");
