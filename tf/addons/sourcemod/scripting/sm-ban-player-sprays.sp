@@ -582,13 +582,13 @@ void DisplaySpray(int client)
         char name[MAX_NAME_LENGTH];
         if (!GetClientName(target, name, sizeof(name)))
         {
-            Format(name, sizeof(name), "UNKNOWN");
+            strcopy(name, sizeof(name), "UNKNOWN");
         }
 
         char steamid[STEAMID64_LENGTH];
-        if (!GetClientAuthId(target, AuthId_SteamID64, steamid, sizeof(steamid)))
+        if (!GetClientAuthId(target, AuthId_SteamID64, steamid, sizeof(steamid), false))
         {
-            Format(name, sizeof(name), "UNKNOWN");
+            strcopy(steamid, sizeof(steamid), "UNKNOWN");
         }
 
         float duration = GetGameTime() - g_clients[target].timestamp;
