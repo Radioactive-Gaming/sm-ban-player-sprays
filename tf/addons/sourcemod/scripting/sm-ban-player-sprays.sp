@@ -151,6 +151,13 @@ public void OnPluginStart()
     LoadTranslations("common.phrases");
     LoadTranslations("ban_player_sprays.phrases");
 
+    AddCommandListener(OnCmdBanSpray, CMD_BANSPRAY);
+    AddCommandListener(OnCmdUnbanSpray, CMD_UNBANSPRAY);
+    AddCommandListener(OnCmdBanSpraySteamID, CMD_BANSPRAYID);
+    AddCommandListener(OnCmdDeleteSpray, CMD_DELETESPRAY);
+    AddCommandListener(OnUserCmdSpray, "say");
+    AddCommandListener(OnUserCmdSpray, "say_team");
+
     AutoExecConfig(true, "plugin.ban_player_sprays");
 }
 
@@ -187,14 +194,6 @@ public void OnConfigsExecuted()
     {
         LogInvalidConVarValue(g_convar_adminflag_delete); // noreturn
     }
-
-    AddCommandListener(OnCmdBanSpray, CMD_BANSPRAY);
-    AddCommandListener(OnCmdUnbanSpray, CMD_UNBANSPRAY);
-    AddCommandListener(OnCmdBanSpraySteamID, CMD_BANSPRAYID);
-    AddCommandListener(OnCmdDeleteSpray, CMD_DELETESPRAY);
-
-    AddCommandListener(OnUserCmdSpray, "say");
-    AddCommandListener(OnUserCmdSpray, "say_team");
 }
 
 /**
