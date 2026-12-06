@@ -698,7 +698,7 @@ bool GetTargetedSpray(int client, int &target)
     float best = g_config_targeting_radius;
     for (int other = 1; other <= MaxClients; other++)
     {
-        if (!IsValidClient(client))
+        if (!IsValidClient(other))
         {
             continue;
         }
