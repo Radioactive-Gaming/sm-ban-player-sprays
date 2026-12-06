@@ -190,7 +190,7 @@ public void OnConfigsExecuted()
     }
 
     GetConVarString(g_convar_adminflag_delete, buffer, sizeof(buffer));
-    if (strlen(buffer) != 1 && !FindFlagByChar(buffer[0], g_config_adminflag_delete))
+    if (strlen(buffer) != 1 || !FindFlagByChar(buffer[0], g_config_adminflag_delete))
     {
         LogInvalidConVarValue(g_convar_adminflag_delete); // noreturn
     }
