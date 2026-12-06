@@ -652,8 +652,8 @@ void LogInvalidConVarValue(Handle convar)
     GetConVarName(convar, name, sizeof(name));
     GetConVarString(convar, value, sizeof(value));
 
-    LogError("Invalid value '%s' for console variable '%s'", name, value);
-    SetFailState("Invalid value '%s' for console variable '%s'", name, value);
+    LogError("Invalid value '%s' for console variable '%s'", value, name);
+    SetFailState("Invalid value '%s' for console variable '%s'", value, name);
 }
 
 /**
