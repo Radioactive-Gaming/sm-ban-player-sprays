@@ -20,10 +20,10 @@
 #include <sourcemod>
 
 #define PLUGIN_NAME        "Banned Sprays"
-#define PLUGIN_AUTHOR      "TnTSCS aka ClarkKent, X8ETr1x, burlindw"
+#define PLUGIN_AUTHOR      "TnTSCS aka ClarkKent, X8ETr1x, burlindw, TheOGCaptainUndies"
 #define PLUGIN_URL         "https://github.com/Radioactive-Gaming/sm-ban-player-sprays"
 #define PLUGIN_DESCRIPTION "Delete sprays and ban players from using sprays"
-#define PLUGIN_VERSION     "1.0.1"
+#define PLUGIN_VERSION     "1.1.0"
 
 public Plugin myinfo = {
     name        = PLUGIN_NAME,
@@ -48,7 +48,7 @@ public Plugin myinfo = {
 #define CMD_UNBANSPRAY  "sm_unbanspray"
 #define CMD_BANSPRAYID  "sm_banspray_steamid"
 
-#define STEAMID64_LENGTH   18
+#define STEAMID64_LENGTH   32
 #define LOCATION_MAXLENGTH 30
 
 enum SprayPermission {
@@ -135,7 +135,7 @@ public void OnPluginStart()
     g_convar_assume_banned    = CreateConVar("sm_bannedsprays_assume_banned", "0", "Assume clients are banned while waiting for the database to load their status");
 
     // This regular expression may be reused multiple times.
-    g_regex_steamid64 = CompileRegex("[0-9]{17}");
+    g_regex_steamid64 = CompileRegex("^[0-9]{17}$");
     if (g_regex_steamid64 == INVALID_HANDLE)
     {
         LogError("Failed to compile regular expression");
@@ -150,6 +150,13 @@ public void OnPluginStart()
 
     LoadTranslations("common.phrases");
     LoadTranslations("ban_player_sprays.phrases");
+
+    AddCommandListener(OnCmdBanSpray, CMD_BANSPRAY);
+    AddCommandListener(OnCmdUnbanSpray, CMD_UNBANSPRAY);
+    AddCommandListener(OnCmdBanSpraySteamID, CMD_BANSPRAYID);
+    AddCommandListener(OnCmdDeleteSpray, CMD_DELETESPRAY);
+    AddCommandListener(OnUserCmdSpray, "say");
+    AddCommandListener(OnUserCmdSpray, "say_team");
 
     AutoExecConfig(true, "plugin.ban_player_sprays");
 }
@@ -183,18 +190,10 @@ public void OnConfigsExecuted()
     }
 
     GetConVarString(g_convar_adminflag_delete, buffer, sizeof(buffer));
-    if (strlen(buffer) != 1 && !FindFlagByChar(buffer[0], g_config_adminflag_delete))
+    if (strlen(buffer) != 1 || !FindFlagByChar(buffer[0], g_config_adminflag_delete))
     {
         LogInvalidConVarValue(g_convar_adminflag_delete); // noreturn
     }
-
-    AddCommandListener(OnCmdBanSpray, CMD_BANSPRAY);
-    AddCommandListener(OnCmdUnbanSpray, CMD_UNBANSPRAY);
-    AddCommandListener(OnCmdBanSpraySteamID, CMD_BANSPRAYID);
-    AddCommandListener(OnCmdDeleteSpray, CMD_DELETESPRAY);
-
-    AddCommandListener(OnUserCmdSpray, "say");
-    AddCommandListener(OnUserCmdSpray, "say_team");
 }
 
 /**
@@ -583,13 +582,13 @@ void DisplaySpray(int client)
         char name[MAX_NAME_LENGTH];
         if (!GetClientName(target, name, sizeof(name)))
         {
-            Format(name, sizeof(name), "UNKNOWN");
+            strcopy(name, sizeof(name), "UNKNOWN");
         }
 
         char steamid[STEAMID64_LENGTH];
-        if (!GetClientAuthId(target, AuthId_SteamID64, steamid, sizeof(steamid)))
+        if (!GetClientAuthId(target, AuthId_SteamID64, steamid, sizeof(steamid), false))
         {
-            Format(name, sizeof(name), "UNKNOWN");
+            strcopy(steamid, sizeof(steamid), "UNKNOWN");
         }
 
         float duration = GetGameTime() - g_clients[target].timestamp;
@@ -653,8 +652,8 @@ void LogInvalidConVarValue(Handle convar)
     GetConVarName(convar, name, sizeof(name));
     GetConVarString(convar, value, sizeof(value));
 
-    LogError("Invalid value '%s' for console variable '%s'", name, value);
-    SetFailState("Invalid value '%s' for console variable '%s'", name, value);
+    LogError("Invalid value '%s' for console variable '%s'", value, name);
+    SetFailState("Invalid value '%s' for console variable '%s'", value, name);
 }
 
 /**
@@ -698,7 +697,7 @@ bool GetTargetedSpray(int client, int &target)
     float best = g_config_targeting_radius;
     for (int other = 1; other <= MaxClients; other++)
     {
-        if (!IsValidClient(client))
+        if (!IsValidClient(other))
         {
             continue;
         }
