@@ -181,8 +181,7 @@ enum struct Client
 
         if (notify)
         {
-            // TODO: Translation
-            ShowActivity2(admin, "[Banned Sprays] ", "deleted the spray for %N", this.index);
+            ShowActivity2(admin, "[Banned Sprays] ", "%T", "Deleted Spray", LANG_SERVER, this.index);
             LogAction(admin, this.index, "Deleted spray for %N", this.index);
         }
     }
@@ -231,8 +230,7 @@ enum struct Client
         this.permission = SPRAY_PERMISSION_BANNED;
         this.PersistCookie(cookie, steamidRegex, COOKIE_VALUE_BANNED);
 
-        // TODO: Translation
-        ShowActivity2(admin, "[Banned Sprays] ", "banned sprays for %N", this.index);
+        ShowActivity2(admin, "[Banned Sprays] ", "%T", "Banned Spray", LANG_SERVER, this.index);
         LogAction(admin, this.index, "Banned sprays for %N", this.index);
     }
 
@@ -248,8 +246,7 @@ enum struct Client
         this.permission = SPRAY_PERMISSION_ALLOWED;
         this.PersistCookie(cookie, steamidRegex, COOKIE_VALUE_ALLOWED);
 
-        // TODO: Translation
-        ShowActivity2(admin, "[Banned Sprays] ", "unbanned sprays for %N", this.index);
+        ShowActivity2(admin, "[Banned Sprays] ", "%T", "Unbanned Spray", LANG_SERVER, this.index);
         LogAction(admin, this.index, "Unbanned sprays for %N", this.index);
     }
 }
@@ -1026,8 +1023,7 @@ public Action OnCmdDeleteSpray(int client, const char[] command, int argc)
 
         default:
         {
-            // TODO: Translation
-            ReplyToCommand(client, "Usage: sm_deletespray <player>?");
+            ReplyToCommand(client, "%t", "Delete Spray Usage");
         }
     }
 
@@ -1087,8 +1083,7 @@ public Action OnTempEntPlayerDecal(const char[] te_name, const int[] Players, in
 
     if (g_Clients[client].IsBanned(g_Config.assumeBanned))
     {
-        // TODO: Translation
-        PrintHintText(client, "You have been banned from using sprays");
+        PrintHintText(client, "%t", "Cant Spray");
         return Plugin_Handled;
     }
 
@@ -1107,8 +1102,7 @@ public Action OnTempEntPlayerDecal(const char[] te_name, const int[] Players, in
             float distance = GetVectorDistance(location, g_Clients[other].location);
             if (distance <= g_Config.occlusionRadius)
             {
-                // TODO: Translation
-                PrintHintText(client, "You are too close to another spray");
+                PrintHintText(client, "%t", "Too Close");
                 return Plugin_Handled;
             }
         }
@@ -1299,20 +1293,20 @@ void UserSettingsMenu(int client, CookieMenuAction action, any info, char[] buff
 
         case CookieMenuAction_SelectOption:
         {
+            SetGlobalTransTarget(client);
+
             Menu menu = new Menu(OnUserSettingsMenuEvent);
 
-            char msg[64];
+            char msg[128];
             menu.SetTitle("%t", "Status");
 
             if (g_Clients[client].IsBanned(g_Config.assumeBanned))
             {
-                // TODO: Translation
                 FormatEx(msg, sizeof(msg), "%t", "You are banned");
                 menu.AddItem("banned-spray", msg, ITEMDRAW_DISABLED);
             }
             else
             {
-                // TODO: Translation
                 FormatEx(msg, sizeof(msg), "%t", "You are not banned");
                 menu.AddItem("banned-spray", msg, ITEMDRAW_DISABLED);
             }
@@ -1437,8 +1431,8 @@ void OnAdminDeleteSprayMenu(TopMenu topmenu, TopMenuAction action, TopMenuObject
     {
         case TopMenuAction_DisplayOption:
         {
-            // TODO: Translation
-            FormatEx(buffer, maxlen, "Delete spray");
+            SetGlobalTransTarget(admin);
+            FormatEx(buffer, maxlen, "%t", "Menu Delete Spray");
         }
 
         case TopMenuAction_SelectOption:
@@ -1473,8 +1467,8 @@ void OnAdminBanSprayMenu(TopMenu topmenu, TopMenuAction action, TopMenuObject to
     {
         case TopMenuAction_DisplayOption:
         {
-            // TODO: Translation
-            FormatEx(buffer, maxlen, "Ban spray");
+            SetGlobalTransTarget(admin);
+            FormatEx(buffer, maxlen, "%t", "Menu Ban Spray");
         }
 
         case TopMenuAction_SelectOption:
@@ -1496,15 +1490,17 @@ void OnAdminBanSprayMenu(TopMenu topmenu, TopMenuAction action, TopMenuObject to
  */
 void CreateBanSprayMenu(int admin)
 {
-    Menu menu = new Menu(OnBanSprayMenuEvent);
+    SetGlobalTransTarget(admin);
 
-    // TODO: Translation
-    menu.SetTitle("Ban spray");
+    Menu menu = new Menu(OnBanSprayMenuEvent);
+    menu.SetTitle("%t", "Menu Ban Spray");
     menu.ExitButton     = true;
     menu.ExitBackButton = true;
 
-    // TODO: Translation
-    menu.AddItem(":crosshair:", ":crosshair:", ITEMDRAW_DEFAULT);
+    char crosshairLabel[64];
+    FormatEx(crosshairLabel, sizeof(crosshairLabel), "%t", "Menu Crosshair");
+    menu.AddItem(":crosshair:", crosshairLabel, ITEMDRAW_DEFAULT);
+
     menu.AddItem("", "", ITEMDRAW_SPACER);
     AddMenuItemTargets(menu, admin, false);
 
@@ -1567,8 +1563,8 @@ void OnAdminUnbanSprayMenu(TopMenu topmenu, TopMenuAction action, TopMenuObject 
     {
         case TopMenuAction_DisplayOption:
         {
-            // TODO: Translation
-            FormatEx(buffer, maxlen, "Unban spray");
+            SetGlobalTransTarget(admin);
+            FormatEx(buffer, maxlen, "%t", "Menu Unban Spray");
         }
 
         case TopMenuAction_SelectOption:
@@ -1590,10 +1586,10 @@ void OnAdminUnbanSprayMenu(TopMenu topmenu, TopMenuAction action, TopMenuObject 
  */
 void CreateUnbanSprayMenu(int admin)
 {
-    Menu menu = new Menu(OnUnbanSprayMenuEvent);
+    SetGlobalTransTarget(admin);
 
-    // TODO: Translation
-    menu.SetTitle("Unban spray");
+    Menu menu = new Menu(OnUnbanSprayMenuEvent);
+    menu.SetTitle("%t", "Menu Unban Spray");
     menu.ExitButton     = true;
     menu.ExitBackButton = true;
 
@@ -1691,8 +1687,7 @@ bool GetMenuItemTarget(Menu menu, int item, int admin, int &target)
     {
         if (!GetTargetedSpray(admin, target))
         {
-            // TODO: Translation
-            PrintHintText(admin, "No targeted spray");
+            PrintHintText(admin, "%t", "No Targeted Spray");
             return false;
         }
 
@@ -1707,8 +1702,7 @@ bool GetMenuItemTarget(Menu menu, int item, int admin, int &target)
         target = GetClientOfUserId(StringToInt(info));
         if (!IsValidClient(target))
         {
-            // TODO: Translation
-            PrintHintText(admin, "Invalid client");
+            PrintHintText(admin, "%t", "Invalid Client");
             return false;
         }
 
