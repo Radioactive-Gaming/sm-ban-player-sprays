@@ -1,0 +1,71 @@
+"Phrases"
+{
+    "Banned Spray"
+    {
+        "lt"            "uždraudė purškalus žaidėjui {1}"
+    }
+    "Unbanned Spray"
+    {
+        "lt"            "leido purškalus žaidėjui {1}"
+    }
+    "Deleted Spray"
+    {
+        "lt"            "ištrynė žaidėjo {1} purškalą"
+    }
+    "Cant Spray"
+    {
+        "lt"            "Jums uždrausta naudoti purškalus"
+    }
+    "Too Close"
+    {
+        "lt"            "Esate per arti kito purškalo"
+    }
+    "Sprayed By hint"
+    {
+        "lt"            "Išpurškė [{1}]\nID: [{2}]\nPrieš [{3}] sek."
+    }
+    "Display"
+    {
+        "lt"            "Purškalo leidimas"
+    }
+    "Status"
+    {
+        "lt"            "Purškalo draudimo būsena"
+    }
+    "You are banned"
+    {
+        "lt"            "Jums uždrausta naudoti purškalus"
+    }
+    "You are not banned"
+    {
+        "lt"            "Jums neuždrausta naudoti purškalus"
+    }
+    "Menu Delete Spray"
+    {
+        "lt"            "Ištrinti purškalą"
+    }
+    "Menu Ban Spray"
+    {
+        "lt"            "Uždrausti purškalą"
+    }
+    "Menu Unban Spray"
+    {
+        "lt"            "Leisti purškalą"
+    }
+    "Menu Crosshair"
+    {
+        "lt"            "Nutaikytas purškalas (taikiklis)"
+    }
+    "No Targeted Spray"
+    {
+        "lt"            "Nėra nutaikyto purškalo"
+    }
+    "Invalid Client"
+    {
+        "lt"            "Neteisingas klientas"
+    }
+    "Delete Spray Usage"
+    {
+        "lt"            "Naudojimas: sm_deletespray [žaidėjas]"
+    }
+}

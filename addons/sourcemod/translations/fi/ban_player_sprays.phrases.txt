@@ -1,0 +1,71 @@
+"Phrases"
+{
+    "Banned Spray"
+    {
+        "fi"            "esti sprayt pelaajalta {1}"
+    }
+    "Unbanned Spray"
+    {
+        "fi"            "salli sprayt pelaajalta {1}"
+    }
+    "Deleted Spray"
+    {
+        "fi"            "poisti pelaajan {1} sprayn"
+    }
+    "Cant Spray"
+    {
+        "fi"            "Sinulta on estetty sprayden käyttö"
+    }
+    "Too Close"
+    {
+        "fi"            "Olet liian lähellä toista sprayta"
+    }
+    "Sprayed By hint"
+    {
+        "fi"            "Sprayannut [{1}]\nID: [{2}]\n[{3}] sekuntia sitten"
+    }
+    "Display"
+    {
+        "fi"            "Spray-oikeus"
+    }
+    "Status"
+    {
+        "fi"            "Spray-eston tila"
+    }
+    "You are banned"
+    {
+        "fi"            "Sinulta on estetty sprayden käyttö"
+    }
+    "You are not banned"
+    {
+        "fi"            "Sinulta ei ole estetty sprayden käyttöä"
+    }
+    "Menu Delete Spray"
+    {
+        "fi"            "Poista spray"
+    }
+    "Menu Ban Spray"
+    {
+        "fi"            "Estä spray"
+    }
+    "Menu Unban Spray"
+    {
+        "fi"            "Salli spray"
+    }
+    "Menu Crosshair"
+    {
+        "fi"            "Tähdätty spray (tähtäin)"
+    }
+    "No Targeted Spray"
+    {
+        "fi"            "Ei tähdättyä sprayta"
+    }
+    "Invalid Client"
+    {
+        "fi"            "Virheellinen asiakas"
+    }
+    "Delete Spray Usage"
+    {
+        "fi"            "Käyttö: sm_deletespray [pelaaja]"
+    }
+}

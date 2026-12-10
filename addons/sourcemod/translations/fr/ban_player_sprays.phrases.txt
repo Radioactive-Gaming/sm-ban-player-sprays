@@ -1,0 +1,71 @@
+"Phrases"
+{
+    "Banned Spray"
+    {
+        "fr"            "a banni les tags pour {1}"
+    }
+    "Unbanned Spray"
+    {
+        "fr"            "a débanni les tags pour {1}"
+    }
+    "Deleted Spray"
+    {
+        "fr"            "a supprimé le tag de {1}"
+    }
+    "Cant Spray"
+    {
+        "fr"            "Vous avez été banni de l'utilisation des tags"
+    }
+    "Too Close"
+    {
+        "fr"            "Vous êtes trop proche d'un autre tag"
+    }
+    "Sprayed By hint"
+    {
+        "fr"            "Tagué par [{1}]\nID : [{2}]\nIl y a [{3}] secondes"
+    }
+    "Display"
+    {
+        "fr"            "Permission de tag"
+    }
+    "Status"
+    {
+        "fr"            "Statut de bannissement de tag"
+    }
+    "You are banned"
+    {
+        "fr"            "Vous êtes banni de l'utilisation des tags"
+    }
+    "You are not banned"
+    {
+        "fr"            "Vous n'êtes pas banni de l'utilisation des tags"
+    }
+    "Menu Delete Spray"
+    {
+        "fr"            "Supprimer le tag"
+    }
+    "Menu Ban Spray"
+    {
+        "fr"            "Bannir le tag"
+    }
+    "Menu Unban Spray"
+    {
+        "fr"            "Débannir le tag"
+    }
+    "Menu Crosshair"
+    {
+        "fr"            "Tag ciblé (viseur)"
+    }
+    "No Targeted Spray"
+    {
+        "fr"            "Aucun tag ciblé"
+    }
+    "Invalid Client"
+    {
+        "fr"            "Client invalide"
+    }
+    "Delete Spray Usage"
+    {
+        "fr"            "Utilisation : sm_deletespray [joueur]"
+    }
+}

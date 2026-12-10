@@ -1,0 +1,71 @@
+"Phrases"
+{
+    "Banned Spray"
+    {
+        "ko"            "{1} 님의 스프레이 사용을 금지했습니다"
+    }
+    "Unbanned Spray"
+    {
+        "ko"            "{1} 님의 스프레이 금지를 해제했습니다"
+    }
+    "Deleted Spray"
+    {
+        "ko"            "{1} 님의 스프레이를 삭제했습니다"
+    }
+    "Cant Spray"
+    {
+        "ko"            "스프레이 사용이 금지되었습니다"
+    }
+    "Too Close"
+    {
+        "ko"            "다른 스프레이와 너무 가깝습니다"
+    }
+    "Sprayed By hint"
+    {
+        "ko"            "스프레이 사용자: [{1}]\nID: [{2}]\n[{3}]초 전"
+    }
+    "Display"
+    {
+        "ko"            "스프레이 권한"
+    }
+    "Status"
+    {
+        "ko"            "스프레이 금지 상태"
+    }
+    "You are banned"
+    {
+        "ko"            "스프레이 사용이 금지되어 있습니다"
+    }
+    "You are not banned"
+    {
+        "ko"            "스프레이 사용이 금지되어 있지 않습니다"
+    }
+    "Menu Delete Spray"
+    {
+        "ko"            "스프레이 삭제"
+    }
+    "Menu Ban Spray"
+    {
+        "ko"            "스프레이 금지"
+    }
+    "Menu Unban Spray"
+    {
+        "ko"            "스프레이 금지 해제"
+    }
+    "Menu Crosshair"
+    {
+        "ko"            "조준된 스프레이 (조준선)"
+    }
+    "No Targeted Spray"
+    {
+        "ko"            "조준된 스프레이가 없습니다"
+    }
+    "Invalid Client"
+    {
+        "ko"            "유효하지 않은 클라이언트"
+    }
+    "Delete Spray Usage"
+    {
+        "ko"            "사용법: sm_deletespray [플레이어]"
+    }
+}

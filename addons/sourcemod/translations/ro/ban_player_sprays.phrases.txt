@@ -1,0 +1,71 @@
+"Phrases"
+{
+    "Banned Spray"
+    {
+        "ro"            "a interzis spray-urile pentru {1}"
+    }
+    "Unbanned Spray"
+    {
+        "ro"            "a permis spray-urile pentru {1}"
+    }
+    "Deleted Spray"
+    {
+        "ro"            "a șters spray-ul lui {1}"
+    }
+    "Cant Spray"
+    {
+        "ro"            "Ți-a fost interzisă folosirea spray-urilor"
+    }
+    "Too Close"
+    {
+        "ro"            "Ești prea aproape de un alt spray"
+    }
+    "Sprayed By hint"
+    {
+        "ro"            "Aplicat de [{1}]\nID: [{2}]\nAcum [{3}] secunde"
+    }
+    "Display"
+    {
+        "ro"            "Permisiune Spray"
+    }
+    "Status"
+    {
+        "ro"            "Stare interdicție spray"
+    }
+    "You are banned"
+    {
+        "ro"            "Îți este interzisă folosirea spray-urilor"
+    }
+    "You are not banned"
+    {
+        "ro"            "Nu îți este interzisă folosirea spray-urilor"
+    }
+    "Menu Delete Spray"
+    {
+        "ro"            "Șterge spray-ul"
+    }
+    "Menu Ban Spray"
+    {
+        "ro"            "Interzice spray-ul"
+    }
+    "Menu Unban Spray"
+    {
+        "ro"            "Permite spray-ul"
+    }
+    "Menu Crosshair"
+    {
+        "ro"            "Spray țintit (țintă)"
+    }
+    "No Targeted Spray"
+    {
+        "ro"            "Niciun spray țintit"
+    }
+    "Invalid Client"
+    {
+        "ro"            "Client invalid"
+    }
+    "Delete Spray Usage"
+    {
+        "ro"            "Utilizare: sm_deletespray [jucător]"
+    }
+}

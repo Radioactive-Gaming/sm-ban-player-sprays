@@ -1,0 +1,71 @@
+"Phrases"
+{
+    "Banned Spray"
+    {
+        "no"            "utestengte sprays for {1}"
+    }
+    "Unbanned Spray"
+    {
+        "no"            "fjernet utestengelse av sprays for {1}"
+    }
+    "Deleted Spray"
+    {
+        "no"            "slettet sprayen til {1}"
+    }
+    "Cant Spray"
+    {
+        "no"            "Du er utestengt fra å bruke sprays"
+    }
+    "Too Close"
+    {
+        "no"            "Du er for nær en annen spray"
+    }
+    "Sprayed By hint"
+    {
+        "no"            "Sprayet av [{1}]\nID: [{2}]\nFor [{3}] sekunder siden"
+    }
+    "Display"
+    {
+        "no"            "Spray-tillatelse"
+    }
+    "Status"
+    {
+        "no"            "Status for spray-utestengelse"
+    }
+    "You are banned"
+    {
+        "no"            "Du er utestengt fra å bruke sprays"
+    }
+    "You are not banned"
+    {
+        "no"            "Du er ikke utestengt fra å bruke sprays"
+    }
+    "Menu Delete Spray"
+    {
+        "no"            "Slett spray"
+    }
+    "Menu Ban Spray"
+    {
+        "no"            "Utesteng spray"
+    }
+    "Menu Unban Spray"
+    {
+        "no"            "Fjern spray-utestengelse"
+    }
+    "Menu Crosshair"
+    {
+        "no"            "Siktet spray (siktekorn)"
+    }
+    "No Targeted Spray"
+    {
+        "no"            "Ingen siktet spray"
+    }
+    "Invalid Client"
+    {
+        "no"            "Ugyldig klient"
+    }
+    "Delete Spray Usage"
+    {
+        "no"            "Bruk: sm_deletespray [spiller]"
+    }
+}

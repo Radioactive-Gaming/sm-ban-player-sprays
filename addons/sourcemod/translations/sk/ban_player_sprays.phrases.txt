@@ -1,0 +1,71 @@
+"Phrases"
+{
+    "Banned Spray"
+    {
+        "sk"            "zakázal spreje pre {1}"
+    }
+    "Unbanned Spray"
+    {
+        "sk"            "povolil spreje pre {1}"
+    }
+    "Deleted Spray"
+    {
+        "sk"            "zmazal sprej hráča {1}"
+    }
+    "Cant Spray"
+    {
+        "sk"            "Máte zakázané používať spreje"
+    }
+    "Too Close"
+    {
+        "sk"            "Ste príliš blízko k inému spreju"
+    }
+    "Sprayed By hint"
+    {
+        "sk"            "Nasprejoval [{1}]\nID: [{2}]\nPred [{3}] sekundami"
+    }
+    "Display"
+    {
+        "sk"            "Oprávnenie na spreje"
+    }
+    "Status"
+    {
+        "sk"            "Stav zákazu sprejov"
+    }
+    "You are banned"
+    {
+        "sk"            "Máte zakázané používať spreje"
+    }
+    "You are not banned"
+    {
+        "sk"            "Nemáte zakázané používať spreje"
+    }
+    "Menu Delete Spray"
+    {
+        "sk"            "Zmazať sprej"
+    }
+    "Menu Ban Spray"
+    {
+        "sk"            "Zakázať sprej"
+    }
+    "Menu Unban Spray"
+    {
+        "sk"            "Povoliť sprej"
+    }
+    "Menu Crosshair"
+    {
+        "sk"            "Zameraný sprej (zameriavač)"
+    }
+    "No Targeted Spray"
+    {
+        "sk"            "Žiadny zameraný sprej"
+    }
+    "Invalid Client"
+    {
+        "sk"            "Neplatný klient"
+    }
+    "Delete Spray Usage"
+    {
+        "sk"            "Použitie: sm_deletespray [hráč]"
+    }
+}

@@ -1,0 +1,71 @@
+"Phrases"
+{
+    "Banned Spray"
+    {
+        "hu"            "letiltotta a spray-t számára: {1}"
+    }
+    "Unbanned Spray"
+    {
+        "hu"            "feloldotta a spray tiltást számára: {1}"
+    }
+    "Deleted Spray"
+    {
+        "hu"            "törölte {1} spray-jét"
+    }
+    "Cant Spray"
+    {
+        "hu"            "Ki vagy tiltva a spray használatából"
+    }
+    "Too Close"
+    {
+        "hu"            "Túl közel vagy egy másik spray-hez"
+    }
+    "Sprayed By hint"
+    {
+        "hu"            "Fújta: [{1}]\nID: [{2}]\n[{3}] másodperce"
+    }
+    "Display"
+    {
+        "hu"            "Spray jogosultság"
+    }
+    "Status"
+    {
+        "hu"            "Spray tiltás állapota"
+    }
+    "You are banned"
+    {
+        "hu"            "Ki vagy tiltva a spray használatából"
+    }
+    "You are not banned"
+    {
+        "hu"            "Nem vagy kitiltva a spray használatából"
+    }
+    "Menu Delete Spray"
+    {
+        "hu"            "Spray törlése"
+    }
+    "Menu Ban Spray"
+    {
+        "hu"            "Spray tiltása"
+    }
+    "Menu Unban Spray"
+    {
+        "hu"            "Spray tiltás feloldása"
+    }
+    "Menu Crosshair"
+    {
+        "hu"            "Célzott spray (célkereszt)"
+    }
+    "No Targeted Spray"
+    {
+        "hu"            "Nincs célzott spray"
+    }
+    "Invalid Client"
+    {
+        "hu"            "Érvénytelen kliens"
+    }
+    "Delete Spray Usage"
+    {
+        "hu"            "Használat: sm_deletespray [játékos]"
+    }
+}

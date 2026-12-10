@@ -1,0 +1,71 @@
+"Phrases"
+{
+    "Banned Spray"
+    {
+        "tr"            "{1} adlı oyuncunun spreyini yasakladı"
+    }
+    "Unbanned Spray"
+    {
+        "tr"            "{1} adlı oyuncunun sprey yasağını kaldırdı"
+    }
+    "Deleted Spray"
+    {
+        "tr"            "{1} adlı oyuncunun spreyini sildi"
+    }
+    "Cant Spray"
+    {
+        "tr"            "Sprey kullanmanız yasaklandı"
+    }
+    "Too Close"
+    {
+        "tr"            "Başka bir spreye çok yakınsınız"
+    }
+    "Sprayed By hint"
+    {
+        "tr"            "Sprey Sahibi: [{1}]\nID: [{2}]\n[{3}] saniye önce"
+    }
+    "Display"
+    {
+        "tr"            "Sprey İzni"
+    }
+    "Status"
+    {
+        "tr"            "Sprey Yasak Durumu"
+    }
+    "You are banned"
+    {
+        "tr"            "Sprey kullanmanız yasak"
+    }
+    "You are not banned"
+    {
+        "tr"            "Sprey kullanmanız yasak değil"
+    }
+    "Menu Delete Spray"
+    {
+        "tr"            "Spreyi sil"
+    }
+    "Menu Ban Spray"
+    {
+        "tr"            "Spreyi yasakla"
+    }
+    "Menu Unban Spray"
+    {
+        "tr"            "Sprey yasağını kaldır"
+    }
+    "Menu Crosshair"
+    {
+        "tr"            "Hedeflenen sprey (nişangah)"
+    }
+    "No Targeted Spray"
+    {
+        "tr"            "Hedeflenen sprey yok"
+    }
+    "Invalid Client"
+    {
+        "tr"            "Geçersiz istemci"
+    }
+    "Delete Spray Usage"
+    {
+        "tr"            "Kullanım: sm_deletespray [oyuncu]"
+    }
+}
