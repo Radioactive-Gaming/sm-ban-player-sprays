@@ -1,0 +1,71 @@
+"Phrases"
+{
+    "Banned Spray"
+    {
+        "it"            "ha vietato gli spray per {1}"
+    }
+    "Unbanned Spray"
+    {
+        "it"            "ha riabilitato gli spray per {1}"
+    }
+    "Deleted Spray"
+    {
+        "it"            "ha eliminato lo spray di {1}"
+    }
+    "Cant Spray"
+    {
+        "it"            "Ti è stato vietato l'uso degli spray"
+    }
+    "Too Close"
+    {
+        "it"            "Sei troppo vicino a un altro spray"
+    }
+    "Sprayed By hint"
+    {
+        "it"            "Applicato da [{1}]\nID: [{2}]\n[{3}] secondi fa"
+    }
+    "Display"
+    {
+        "it"            "Permesso Spray"
+    }
+    "Status"
+    {
+        "it"            "Stato ban spray"
+    }
+    "You are banned"
+    {
+        "it"            "Ti è stato vietato l'uso degli spray"
+    }
+    "You are not banned"
+    {
+        "it"            "Non ti è vietato l'uso degli spray"
+    }
+    "Menu Delete Spray"
+    {
+        "it"            "Elimina spray"
+    }
+    "Menu Ban Spray"
+    {
+        "it"            "Vieta spray"
+    }
+    "Menu Unban Spray"
+    {
+        "it"            "Riabilita spray"
+    }
+    "Menu Crosshair"
+    {
+        "it"            "Spray puntato (mirino)"
+    }
+    "No Targeted Spray"
+    {
+        "it"            "Nessuno spray puntato"
+    }
+    "Invalid Client"
+    {
+        "it"            "Client non valido"
+    }
+    "Delete Spray Usage"
+    {
+        "it"            "Uso: sm_deletespray [giocatore]"
+    }
+}

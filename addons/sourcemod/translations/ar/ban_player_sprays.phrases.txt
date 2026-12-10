@@ -1,0 +1,71 @@
+"Phrases"
+{
+    "Banned Spray"
+    {
+        "ar"            "حظر الرشاشات لـ {1}"
+    }
+    "Unbanned Spray"
+    {
+        "ar"            "ألغى حظر الرشاشات لـ {1}"
+    }
+    "Deleted Spray"
+    {
+        "ar"            "حذف الرشاش الخاص بـ {1}"
+    }
+    "Cant Spray"
+    {
+        "ar"            "لقد تم حظرك من استخدام الرشاشات"
+    }
+    "Too Close"
+    {
+        "ar"            "أنت قريب جدًا من رشاش آخر"
+    }
+    "Sprayed By hint"
+    {
+        "ar"            "تم الرش بواسطة [{1}]\nالمعرف: [{2}]\nمنذ [{3}] ثانية"
+    }
+    "Display"
+    {
+        "ar"            "إذن الرش"
+    }
+    "Status"
+    {
+        "ar"            "حالة حظر الرش"
+    }
+    "You are banned"
+    {
+        "ar"            "أنت محظور من استخدام الرشاشات"
+    }
+    "You are not banned"
+    {
+        "ar"            "أنت غير محظور من استخدام الرشاشات"
+    }
+    "Menu Delete Spray"
+    {
+        "ar"            "حذف الرشاش"
+    }
+    "Menu Ban Spray"
+    {
+        "ar"            "حظر الرش"
+    }
+    "Menu Unban Spray"
+    {
+        "ar"            "إلغاء حظر الرش"
+    }
+    "Menu Crosshair"
+    {
+        "ar"            "الرش المستهدف (مؤشر التصويب)"
+    }
+    "No Targeted Spray"
+    {
+        "ar"            "لا يوجد رش مستهدف"
+    }
+    "Invalid Client"
+    {
+        "ar"            "عميل غير صالح"
+    }
+    "Delete Spray Usage"
+    {
+        "ar"            "الاستخدام: sm_deletespray [اللاعب]"
+    }
+}

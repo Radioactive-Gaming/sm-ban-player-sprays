@@ -1,0 +1,71 @@
+"Phrases"
+{
+    "Banned Spray"
+    {
+        "las"           "prohibió los grafitis para {1}"
+    }
+    "Unbanned Spray"
+    {
+        "las"           "permitió los grafitis para {1}"
+    }
+    "Deleted Spray"
+    {
+        "las"           "eliminó el grafiti de {1}"
+    }
+    "Cant Spray"
+    {
+        "las"           "Se te ha prohibido usar grafitis"
+    }
+    "Too Close"
+    {
+        "las"           "Estás demasiado cerca de otro grafiti"
+    }
+    "Sprayed By hint"
+    {
+        "las"           "Pintado por [{1}]\nID: [{2}]\nHace [{3}] segundos"
+    }
+    "Display"
+    {
+        "las"           "Permiso de grafiti"
+    }
+    "Status"
+    {
+        "las"           "Estado de prohibición de grafiti"
+    }
+    "You are banned"
+    {
+        "las"           "Tienes prohibido usar grafitis"
+    }
+    "You are not banned"
+    {
+        "las"           "No tienes prohibido usar grafitis"
+    }
+    "Menu Delete Spray"
+    {
+        "las"           "Eliminar grafiti"
+    }
+    "Menu Ban Spray"
+    {
+        "las"           "Prohibir grafiti"
+    }
+    "Menu Unban Spray"
+    {
+        "las"           "Permitir grafiti"
+    }
+    "Menu Crosshair"
+    {
+        "las"           "Grafiti apuntado (mira)"
+    }
+    "No Targeted Spray"
+    {
+        "las"           "No hay ningún grafiti apuntado"
+    }
+    "Invalid Client"
+    {
+        "las"           "Cliente no válido"
+    }
+    "Delete Spray Usage"
+    {
+        "las"           "Uso: sm_deletespray [jugador]"
+    }
+}

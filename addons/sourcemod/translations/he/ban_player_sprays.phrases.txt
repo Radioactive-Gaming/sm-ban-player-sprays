@@ -1,0 +1,71 @@
+"Phrases"
+{
+    "Banned Spray"
+    {
+        "he"            "חסם ריסוסים עבור {1}"
+    }
+    "Unbanned Spray"
+    {
+        "he"            "ביטל את חסימת הריסוסים עבור {1}"
+    }
+    "Deleted Spray"
+    {
+        "he"            "מחק את הריסוס של {1}"
+    }
+    "Cant Spray"
+    {
+        "he"            "נחסמת משימוש בריסוסים"
+    }
+    "Too Close"
+    {
+        "he"            "אתה קרוב מדי לריסוס אחר"
+    }
+    "Sprayed By hint"
+    {
+        "he"            "רוסס על ידי [{1}]\nמזהה: [{2}]\nלפני [{3}] שניות"
+    }
+    "Display"
+    {
+        "he"            "הרשאת ריסוס"
+    }
+    "Status"
+    {
+        "he"            "סטטוס חסימת ריסוס"
+    }
+    "You are banned"
+    {
+        "he"            "אתה חסום משימוש בריסוסים"
+    }
+    "You are not banned"
+    {
+        "he"            "אינך חסום משימוש בריסוסים"
+    }
+    "Menu Delete Spray"
+    {
+        "he"            "מחק ריסוס"
+    }
+    "Menu Ban Spray"
+    {
+        "he"            "חסום ריסוס"
+    }
+    "Menu Unban Spray"
+    {
+        "he"            "בטל חסימת ריסוס"
+    }
+    "Menu Crosshair"
+    {
+        "he"            "ריסוס ממוקד (כוונת)"
+    }
+    "No Targeted Spray"
+    {
+        "he"            "אין ריסוס ממוקד"
+    }
+    "Invalid Client"
+    {
+        "he"            "לקוח לא חוקי"
+    }
+    "Delete Spray Usage"
+    {
+        "he"            "שימוש: sm_deletespray [שחקן]"
+    }
+}

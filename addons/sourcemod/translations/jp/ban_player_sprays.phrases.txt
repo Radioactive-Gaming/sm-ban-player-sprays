@@ -1,0 +1,71 @@
+"Phrases"
+{
+    "Banned Spray"
+    {
+        "jp"            "{1} のスプレーを禁止しました"
+    }
+    "Unbanned Spray"
+    {
+        "jp"            "{1} のスプレー禁止を解除しました"
+    }
+    "Deleted Spray"
+    {
+        "jp"            "{1} のスプレーを削除しました"
+    }
+    "Cant Spray"
+    {
+        "jp"            "スプレーの使用が禁止されています"
+    }
+    "Too Close"
+    {
+        "jp"            "他のスプレーに近すぎます"
+    }
+    "Sprayed By hint"
+    {
+        "jp"            "スプレー作成者: [{1}]\nID: [{2}]\n[{3}] 秒前"
+    }
+    "Display"
+    {
+        "jp"            "スプレー権限"
+    }
+    "Status"
+    {
+        "jp"            "スプレー禁止ステータス"
+    }
+    "You are banned"
+    {
+        "jp"            "スプレーの使用が禁止されています"
+    }
+    "You are not banned"
+    {
+        "jp"            "スプレーの使用は禁止されていません"
+    }
+    "Menu Delete Spray"
+    {
+        "jp"            "スプレーを削除"
+    }
+    "Menu Ban Spray"
+    {
+        "jp"            "スプレーを禁止"
+    }
+    "Menu Unban Spray"
+    {
+        "jp"            "スプレー禁止を解除"
+    }
+    "Menu Crosshair"
+    {
+        "jp"            "照準上のスプレー (クロスヘア)"
+    }
+    "No Targeted Spray"
+    {
+        "jp"            "照準上にスプレーがありません"
+    }
+    "Invalid Client"
+    {
+        "jp"            "無効なクライアント"
+    }
+    "Delete Spray Usage"
+    {
+        "jp"            "使用法: sm_deletespray [プレイヤー]"
+    }
+}

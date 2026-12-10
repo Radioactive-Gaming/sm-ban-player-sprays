@@ -1,0 +1,71 @@
+"Phrases"
+{
+    "Banned Spray"
+    {
+        "zho"           "禁止了 {1} 使用噴漆"
+    }
+    "Unbanned Spray"
+    {
+        "zho"           "解除了 {1} 的噴漆封禁"
+    }
+    "Deleted Spray"
+    {
+        "zho"           "刪除了 {1} 的噴漆"
+    }
+    "Cant Spray"
+    {
+        "zho"           "你已被禁止使用噴漆"
+    }
+    "Too Close"
+    {
+        "zho"           "你離另一個噴漆太近了"
+    }
+    "Sprayed By hint"
+    {
+        "zho"           "噴漆者: [{1}]\nID: [{2}]\n[{3}] 秒前"
+    }
+    "Display"
+    {
+        "zho"           "噴漆權限"
+    }
+    "Status"
+    {
+        "zho"           "噴漆封禁狀態"
+    }
+    "You are banned"
+    {
+        "zho"           "你被禁止使用噴漆"
+    }
+    "You are not banned"
+    {
+        "zho"           "你未被禁止使用噴漆"
+    }
+    "Menu Delete Spray"
+    {
+        "zho"           "刪除噴漆"
+    }
+    "Menu Ban Spray"
+    {
+        "zho"           "禁止噴漆"
+    }
+    "Menu Unban Spray"
+    {
+        "zho"           "解除噴漆封禁"
+    }
+    "Menu Crosshair"
+    {
+        "zho"           "準星指向的噴漆"
+    }
+    "No Targeted Spray"
+    {
+        "zho"           "準星未指向任何噴漆"
+    }
+    "Invalid Client"
+    {
+        "zho"           "無效的客戶端"
+    }
+    "Delete Spray Usage"
+    {
+        "zho"           "用法: sm_deletespray [玩家]"
+    }
+}

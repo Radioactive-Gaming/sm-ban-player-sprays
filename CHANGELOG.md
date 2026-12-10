@@ -1,5 +1,38 @@
 # Changelog
 
+## [1.1.0] 2026-12-10
+
+### Added
+
+- Support for server console and RCON (`client == 0`) execution across `sm_banspray`, `sm_unbanspray`, `sm_banspray_steamid`, and `sm_deletespray`.
+- Support for SourceMod `admin_overrides.cfg` command overrides via `CheckCommandAccess()` across command listeners and the admin `TopMenu`.
+- Live `ConVar` change hooks (`AddChangeHook`) and dynamic admin menu flag re-registration so configuration changes apply immediately without a map restart.
+- Support for case-insensitive `!spray` and silent `/spray` chat triggers.
+- Immediate in-memory permission sync and active spray auto-removal when `sm_banspray_steamid` targets a currently connected player.
+
+### Changed
+
+- Modernized the codebase to SourceMod 1.12 (`ConVar`, `Cookie`, `Regex`, `Menu`, `TopMenu`, and `AdminId` methodmaps, `FormatEx`, `StringToFloatEx`, and `delete` handle cleanup in `OnPluginEnd()`).
+- Encapsulated per-client spray state and global configuration settings into `Client` and `PluginConfig` `enum struct`s with compile-time `static_assert` buffer guards.
+- Cleaned up `LogAction()` formatting by removing redundant `%L` tokens for cleaner output alongside `sm-admin-logging`.
+
+### Security
+
+- Prevented non-root admins from lifting their own spray bans via `sm_unbanspray`, `sm_banspray_steamid` (online and offline `SetByAuthId` paths), or the Unban Spray menu.
+- Enforced SourceMod `admin_overrides.cfg` permissions across both command listeners and `TopMenu` visibility/selection callbacks.
+- Enforced `CanUserTarget()` admin immunity checks consistently across `FindTarget()` calls, `:crosshair:` targeting, and menu player selections.
+- Hardened invalid `sm_bannedsprays_adminflag_*` ConVars and unexpected client permission states to fail closed (`Admin_Root` / banned) rather than crashing via `SetFailState()` and dropping active bans.
+- Resolved a race condition where spray bans applied before `OnClientCookiesCached()` completed could be lost or overwritten.
+
+### Fixed
+
+- An issue where unplaced or deleted sprays at `(0, 0, 0)` or leftover spray coordinates from a previous map could trigger false occlusion blocks or `!spray` matches across map transitions.
+- An issue where client slot state was not reset on connect/disconnect and unnecessary `Player Decal` TempEnts were broadcast when bots or SourceTV disconnected.
+- An issue where raycasts in `GetPlayerAimPosition()` collided with invisible brush triggers (`func_respawnroom`, `trigger_multiple`, etc.) due to `TRACE_EVERYTHING`.
+- An issue where unvalidated `STEAM_ID_PENDING` strings could be cached and displayed as a player's SteamID64 in `!spray`.
+- An issue where malformed or empty `sm_bannedsprays_delete_loc` strings could partially overwrite the cached deletion vector instead of keeping the previous valid coordinates.
+- Dangling `TopMenu` items and `Player Decal` TempEnt hooks left behind when unloading or reloading the plugin in `OnPluginEnd()`.
+
 ## [1.0.1] 2026-09-05
 
 ### Changed
