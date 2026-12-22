@@ -250,7 +250,8 @@ enum struct Client
     {
         if (autoRemove)
         {
-            this.DeleteSpray(admin, deleteLoc);
+            // Suppress separate "Deleted Spray" broadcast because Ban() logs the primary ban action below.
+            this.DeleteSpray(admin, deleteLoc, false);
         }
 
         this.permission = SPRAY_PERMISSION_BANNED;
@@ -624,8 +625,9 @@ public void OnClientPostAdminCheck(int client)
     {
         OnClientCookiesCached(client);
     }
-    else
+    else if (!g_Clients[client].pendingCookieSync)
     {
+        // Preserve any pending ban/unban applied between OnClientConnected() and cookie load.
         g_Clients[client].permission = SPRAY_PERMISSION_UNKNOWN;
     }
 }
