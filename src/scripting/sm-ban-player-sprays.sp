@@ -38,6 +38,9 @@
 #include <clientprefs>
 #include <regex>
 #include <sdktools>
+#include <rg_command_utils>
+#include <rg_trace_utils>
+#include <rg_vector_utils>
 #include <sourcemod>
 
 #define PLUGIN_AUTHOR      "TnTSCS aka ClarkKent, X8ETr1x, burlindw, TheOGCaptainUndies"
@@ -372,21 +375,7 @@ enum struct PluginConfig
      */
     void ParseDeleteLocConVar(ConVar convar)
     {
-        char buffer[LOCATION_MAXLENGTH];
-        convar.GetString(buffer, sizeof(buffer));
-
-        float parsed[3];
-        if (!StringToVector(buffer, parsed))
-        {
-            char name[64];
-            convar.GetName(name, sizeof(name));
-            LogError("Invalid vector '%s' for console variable '%s' (expected 'X Y Z'). Keeping previous value.", buffer, name);
-            return;
-        }
-
-        this.deleteLoc[0] = parsed[0];
-        this.deleteLoc[1] = parsed[1];
-        this.deleteLoc[2] = parsed[2];
+        RG_ParseVectorConVar(convar, this.deleteLoc);
     }
 }
 
@@ -745,54 +734,6 @@ public void OnConVarChanged(ConVar convar, const char[] oldValue, const char[] n
     }
 }
 
-/**
- * Converts a string into a 3D float vector without mutating the caller's buffer.
- *
- * @param str     Input string containing three numeric coordinates.
- * @param vector  Output 3D float array (unmodified if parsing fails).
- * @return        True if three valid numeric coordinates were parsed, false otherwise.
- */
-bool StringToVector(const char[] str, float vector[3])
-{
-    char cleanStr[LOCATION_MAXLENGTH];
-    strcopy(cleanStr, sizeof(cleanStr), str);
-
-    ReplaceString(cleanStr, sizeof(cleanStr), ",", " ", false);
-    ReplaceString(cleanStr, sizeof(cleanStr), ";", " ", false);
-
-    while (ReplaceString(cleanStr, sizeof(cleanStr), "  ", " ", false) > 0)
-    {
-    }
-
-    TrimString(cleanStr);
-    if (cleanStr[0] == '\0')
-    {
-        return false;
-    }
-
-    char t_str[3][LOCATION_MAXLENGTH];
-    int count = ExplodeString(cleanStr, " ", t_str, sizeof(t_str), sizeof(t_str[]));
-    if (count != 3)
-    {
-        return false;
-    }
-
-    float parsed[3];
-    for (int i = 0; i < 3; i++)
-    {
-        int tokenLen = strlen(t_str[i]);
-        if (tokenLen == 0 || StringToFloatEx(t_str[i], parsed[i]) != tokenLen)
-        {
-            return false;
-        }
-    }
-
-    vector[0] = parsed[0];
-    vector[1] = parsed[1];
-    vector[2] = parsed[2];
-    return true;
-}
-
 /* ============================================================================
  * Admin & Console Commands
  * ============================================================================ */
@@ -804,53 +745,10 @@ bool StringToVector(const char[] str, float vector[3])
  */
 void SyncCommandOverrides()
 {
-    int existingFlags;
-    if (!GetCommandOverride(CMD_BANSPRAY, Override_Command, existingFlags))
-    {
-        AddCommandOverride(CMD_BANSPRAY, Override_Command, FlagToBit(g_Config.adminFlagBan));
-    }
-    if (!GetCommandOverride(CMD_UNBANSPRAY, Override_Command, existingFlags))
-    {
-        AddCommandOverride(CMD_UNBANSPRAY, Override_Command, FlagToBit(g_Config.adminFlagBan));
-    }
-    if (!GetCommandOverride(CMD_BANSPRAYID, Override_Command, existingFlags))
-    {
-        AddCommandOverride(CMD_BANSPRAYID, Override_Command, FlagToBit(g_Config.adminFlagBan));
-    }
-    if (!GetCommandOverride(CMD_DELETESPRAY, Override_Command, existingFlags))
-    {
-        AddCommandOverride(CMD_DELETESPRAY, Override_Command, FlagToBit(g_Config.adminFlagDelete));
-    }
-}
-
-/**
- * Validates whether the caller (including server console when client == 0)
- * holds permission to execute the command, respecting admin_overrides.cfg.
- *
- * @param client        Client index executing the command (0 for server console).
- * @param command       Command name string (e.g. "sm_banspray").
- * @param requiredFlag  Default AdminFlag required if no command override exists.
- * @return              True if authorized, false otherwise (replies on denial).
- */
-bool CanUseAdminSprayCommand(int client, const char[] command, AdminFlag requiredFlag)
-{
-    if (client == 0)
-    {
-        return true;
-    }
-
-    if (!IsValidClient(client))
-    {
-        return false;
-    }
-
-    if (!CheckCommandAccess(client, command, FlagToBit(requiredFlag)))
-    {
-        ReplyToCommand(client, "You do not have permission to use this command");
-        return false;
-    }
-
-    return true;
+    RG_SyncCommandOverride(CMD_BANSPRAY, g_Config.adminFlagBan);
+    RG_SyncCommandOverride(CMD_UNBANSPRAY, g_Config.adminFlagBan);
+    RG_SyncCommandOverride(CMD_BANSPRAYID, g_Config.adminFlagBan);
+    RG_SyncCommandOverride(CMD_DELETESPRAY, g_Config.adminFlagDelete);
 }
 
 /**
@@ -862,7 +760,7 @@ bool CanUseAdminSprayCommand(int client, const char[] command, AdminFlag require
  */
 public Action OnCmdBanSpray(int client, int argc)
 {
-    if (!CanUseAdminSprayCommand(client, CMD_BANSPRAY, g_Config.adminFlagBan))
+    if (!RG_CanUseAdminCommand(client, CMD_BANSPRAY, g_Config.adminFlagBan))
     {
         return Plugin_Handled;
     }
@@ -902,7 +800,7 @@ public Action OnCmdBanSpray(int client, int argc)
  */
 public Action OnCmdBanSpraySteamID(int client, int argc)
 {
-    if (!CanUseAdminSprayCommand(client, CMD_BANSPRAYID, g_Config.adminFlagBan))
+    if (!RG_CanUseAdminCommand(client, CMD_BANSPRAYID, g_Config.adminFlagBan))
     {
         return Plugin_Handled;
     }
@@ -1012,7 +910,7 @@ public Action OnCmdBanSpraySteamID(int client, int argc)
  */
 public Action OnCmdUnbanSpray(int client, int argc)
 {
-    if (!CanUseAdminSprayCommand(client, CMD_UNBANSPRAY, g_Config.adminFlagBan))
+    if (!RG_CanUseAdminCommand(client, CMD_UNBANSPRAY, g_Config.adminFlagBan))
     {
         return Plugin_Handled;
     }
@@ -1056,7 +954,7 @@ public Action OnCmdUnbanSpray(int client, int argc)
  */
 public Action OnCmdDeleteSpray(int client, int argc)
 {
-    if (!CanUseAdminSprayCommand(client, CMD_DELETESPRAY, g_Config.adminFlagDelete))
+    if (!RG_CanUseAdminCommand(client, CMD_DELETESPRAY, g_Config.adminFlagDelete))
     {
         return Plugin_Handled;
     }
@@ -1299,7 +1197,7 @@ bool GetTargetedSpray(int client, int &target)
     }
 
     float location[3];
-    if (!GetPlayerAimPosition(client, location))
+    if (!RG_GetClientAimPosition(client, location))
     {
         return false;
     }
@@ -1322,51 +1220,6 @@ bool GetTargetedSpray(int client, int &target)
     }
 
     return bestSq < maxDistSq;
-}
-
-/**
- * Performs a raycast to find the world position under a client's crosshair.
- *
- * @param client  Client index.
- * @param vecPos  Output 3D world coordinates of the trace hit.
- * @return        True if the raycast hit a valid surface.
- */
-bool GetPlayerAimPosition(int client, float vecPos[3])
-{
-    if (!IsValidClient(client))
-    {
-        return false;
-    }
-
-    float vecAngles[3];
-    float vecOrigin[3];
-
-    GetClientEyePosition(client, vecOrigin);
-    GetClientEyeAngles(client, vecAngles);
-
-    Handle trace = TR_TraceRayFilterEx(vecOrigin, vecAngles, MASK_SHOT, RayType_Infinite, TraceEntityFilterPlayer);
-
-    if (TR_DidHit(trace))
-    {
-        TR_GetEndPosition(vecPos, trace);
-        delete trace;
-        return true;
-    }
-
-    delete trace;
-    return false;
-}
-
-/**
- * Filters out player entities during raycasts.
- *
- * @param entity        Entity index hit by the trace ray.
- * @param contentsMask  Contents mask flags used for the trace.
- * @return              True if the entity is a non-player world/brush entity, false otherwise.
- */
-bool TraceEntityFilterPlayer(int entity, int contentsMask)
-{
-    return entity > MaxClients;
 }
 
 /* ============================================================================
@@ -1548,7 +1401,7 @@ void OnAdminDeleteSprayMenu(TopMenu topmenu, TopMenuAction action, TopMenuObject
 
         case TopMenuAction_SelectOption:
         {
-            if (!CanUseAdminSprayCommand(admin, CMD_DELETESPRAY, g_Config.adminFlagDelete))
+            if (!RG_CanUseAdminCommand(admin, CMD_DELETESPRAY, g_Config.adminFlagDelete))
             {
                 return;
             }
@@ -1591,7 +1444,7 @@ void OnAdminBanSprayMenu(TopMenu topmenu, TopMenuAction action, TopMenuObject to
 
         case TopMenuAction_SelectOption:
         {
-            if (!CanUseAdminSprayCommand(admin, CMD_BANSPRAY, g_Config.adminFlagBan))
+            if (!RG_CanUseAdminCommand(admin, CMD_BANSPRAY, g_Config.adminFlagBan))
             {
                 return;
             }
@@ -1687,7 +1540,7 @@ void OnAdminUnbanSprayMenu(TopMenu topmenu, TopMenuAction action, TopMenuObject 
 
         case TopMenuAction_SelectOption:
         {
-            if (!CanUseAdminSprayCommand(admin, CMD_UNBANSPRAY, g_Config.adminFlagBan))
+            if (!RG_CanUseAdminCommand(admin, CMD_UNBANSPRAY, g_Config.adminFlagBan))
             {
                 return;
             }
