@@ -1,3 +1,21 @@
+## [1.2.0] - 2026-12-21
+
+### Added
+- Registered `sm_spray` via `RegConsoleCmd` so players can inspect sprays from console (`sm_spray`) as well as `!spray` and `/spray` chat triggers without per-message chat listener overhead.
+- Registered `sm_banspray`, `sm_unbanspray`, `sm_banspray_steamid`, and `sm_deletespray` as formal `RegAdminCmd` entries with `sm_help` discovery, console autocomplete, and dynamic `RG_SyncCommandOverride()` synchronization for `sm_bannedsprays_adminflag_*`.
+- Adopted shared `rg_command_utils.inc`, `rg_trace_utils.inc`, and `rg_vector_utils.inc` libraries from `rg-sourcemod-libraries`.
+- Added automated GitHub Actions workflows (`compile.yml`, `release.yml`), `scripts/build.sh`, `scripts/lint_sourcepawn.py`, `scripts/validate_translations.py`, `Doxyfile`, `CONTRIBUTING.md`, and `CODE_OF_CONDUCT.md`.
+
+### Changed
+- Migrated plugin source and all 32 translation files into `src/scripting/` and `src/translations/` and removed the legacy root `Makefile`.
+- Optimized spray targeting and network usage by skipping `"Player Decal"` TempEnt broadcasts on disconnect when a player has no active spray, fast-pathing cached `SteamID64` lookups, short-circuiting raycasts when no active sprays exist on the map, and using squared vector distance comparisons.
+
+### Fixed
+- Guarded `INVALID_ADMIN_ID` in `CanSelfUnbanSpray()` to prevent runtime handle exceptions when non-admin players are evaluated.
+- Enforced `CanUserTarget()` admin immunity on crosshair spray deletion (`sm_deletespray` with no arguments and Admin Menu crosshair deletion).
+- Added a selection-time self-unban guard in `OnUnbanSprayMenuEvent()` and failed closed on offline `sm_banspray_steamid <SteamID64> allowed` when the caller's own `SteamID64` cannot be verified.
+- Preserved `pendingCookieSync` permissions across `OnClientPostAdminCheck()` and deduplicated activity broadcasts/logs when banning with `sm_bannedsprays_autoremove` enabled.
+
 # Changelog
 
 ## [1.1.0] 2026-12-10

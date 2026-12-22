@@ -1,13 +1,34 @@
-/* Ban Player Sprays
+/**
+ *                                      :---.
+ *                                    :---------
+ *                                 :-----:  .------.
+ *                              :-----:---   --:------.
+ *                           :-----:------   -----:------.
+ *                        :-----:---------   --------:------.
+ *                     :-----:------------   -----------:------.
+ *                  :-----:-------.   ----   ----  .:------:------.
+ *               .-----:  :---:       ----   ----       :---  .------.
+ *            .-----:     :---:       ----   ----                .------.
+ *         .-----:        :---:       ----   ----                   .-----:
+ *      .-----:           :---:       ----   ----                      .-----:
+ *   .------              :---------------   ----   :------:              .-----:
+ *  :-----.               :---------------   ----   --------               .:-----
+ *     :-----.            :---::---::::--:   ----   ... ----             :-----.
+ *        :-----.         :---: :---.        ----       ----          :-----.
+ *           :-----.      :---:  ----        ----       ----       :-----.
+ *             .------.   :---:   ----       ----       ----    :-----.
+ *                .------.:---:    ---:      ----    .:----- :-----:
+ *                   .------:-:    .---.     ----.:-------:-----:
+ *                      .------.    :---     ----------:-----:
+ *                         .------.  ---:    -------..----:
+ *                            .------.---    ----..----:
+ *                               .-----------..----:
+ *                                  .-----------:
+ *                                     .-----:
  *
- *  DESCRIPTION
- *      Allow you to permanently remove a player's ability to use the in-game spray function
- *
- *  VERSIONS and ChangeLog
- *      * See CHANGELOG.md
- *
- *  CREDITS
- *      Credit for some of the code goes to the author(s) of SprayTracer (https://forums.alliedmods.net/showthread.php?t=75480)
+ * @version     1.2.0
+ * @copyright   Radioactive Gaming
+ * License:     GPL-3.0-or-later
  */
 
 #pragma semicolon 1
@@ -17,31 +38,34 @@
 #include <clientprefs>
 #include <regex>
 #include <sdktools>
+#include <rg_command_utils>
+#include <rg_trace_utils>
+#include <rg_vector_utils>
 #include <sourcemod>
 
 #define PLUGIN_AUTHOR      "TnTSCS aka ClarkKent, X8ETr1x, burlindw, TheOGCaptainUndies"
 #define PLUGIN_DESCRIPTION "Delete sprays and ban players from using sprays"
 #define PLUGIN_NAME        "Banned Sprays"
 #define PLUGIN_URL         "https://github.com/Radioactive-Gaming/sm-ban-player-sprays"
-#define PLUGIN_VERSION     "1.1.0"
+#define PLUGIN_VERSION     "1.2.0"
 
 /**
- * Cookies are an empty string by default, this plugin is written so that *any*
- * value other than this default indicates a ban. It only sets the cookie to
- * "banned" for clarity when inspecting the database.
+ * ClientPrefs cookie identifier and sentinel values. Any non-empty cookie value
+ * indicates a spray ban; "banned" is written explicitly for database clarity.
  */
-#define COOKIE_IDENTIFIER    "banned-spray"
-#define COOKIE_VALUE_ALLOWED ""
-#define COOKIE_VALUE_BANNED  "banned"
-#define COOKIE_VALUE_LENGTH  8
+#define COOKIE_IDENTIFIER    "banned-spray" /**< ClientPrefs cookie name. */
+#define COOKIE_VALUE_ALLOWED ""             /**< Cookie value indicating sprays are allowed. */
+#define COOKIE_VALUE_BANNED  "banned"       /**< Cookie value indicating sprays are banned. */
+#define COOKIE_VALUE_LENGTH  8              /**< Buffer size for cookie string values. */
 
-#define CMD_BANSPRAY    "sm_banspray"
-#define CMD_BANSPRAYID  "sm_banspray_steamid"
-#define CMD_DELETESPRAY "sm_deletespray"
-#define CMD_UNBANSPRAY  "sm_unbanspray"
+#define CMD_BANSPRAY    "sm_banspray"         /**< Command name for banning online player sprays. */
+#define CMD_BANSPRAYID  "sm_banspray_steamid" /**< Command name for banning/unbanning by SteamID64. */
+#define CMD_DELETESPRAY "sm_deletespray"      /**< Command name for deleting active sprays. */
+#define CMD_SPRAY       "sm_spray"            /**< Command name for inspecting spray ownership. */
+#define CMD_UNBANSPRAY  "sm_unbanspray"       /**< Command name for unbanning online player sprays. */
 
-#define LOCATION_MAXLENGTH 64
-#define STEAMID64_LENGTH   32
+#define LOCATION_MAXLENGTH 64 /**< Buffer size for serialized 3D coordinate strings. */
+#define STEAMID64_LENGTH   32 /**< Buffer size for 17-digit SteamID64 strings. */
 
 static_assert(
     COOKIE_VALUE_LENGTH >= sizeof(COOKIE_VALUE_BANNED),
@@ -57,13 +81,19 @@ static_assert(
  * Data Structures
  * ============================================================================ */
 
+/**
+ * @brief Represents the cached spray permission state for a client slot.
+ */
 enum SprayPermission
 {
-    SPRAY_PERMISSION_UNKNOWN,
-    SPRAY_PERMISSION_BANNED,
-    SPRAY_PERMISSION_ALLOWED
+    SPRAY_PERMISSION_UNKNOWN, /**< ClientPrefs cookies have not finished loading yet. */
+    SPRAY_PERMISSION_BANNED,  /**< Client is banned from placing sprays. */
+    SPRAY_PERMISSION_ALLOWED  /**< Client is allowed to place sprays. */
 }
 
+/**
+ * @brief Per-client spray tracking, SteamID64 cache, and ban persistence state.
+ */
 enum struct Client
 {
     int             index;                    /**< Client slot index (1 to MaxClients). */
@@ -107,6 +137,12 @@ enum struct Client
         if (IsFakeClient(this.index))
         {
             return false;
+        }
+
+        // Fast-path when a valid SteamID64 is already cached for this connection.
+        if (this.auth64[0] != '\0')
+        {
+            return true;
         }
 
         char auth64[STEAMID64_LENGTH];
@@ -224,7 +260,8 @@ enum struct Client
     {
         if (autoRemove)
         {
-            this.DeleteSpray(admin, deleteLoc);
+            // Suppress separate "Deleted Spray" broadcast because Ban() logs the primary ban action below.
+            this.DeleteSpray(admin, deleteLoc, false);
         }
 
         this.permission = SPRAY_PERMISSION_BANNED;
@@ -251,6 +288,9 @@ enum struct Client
     }
 }
 
+/**
+ * @brief Cached plugin ConVar settings and parsed permission flags.
+ */
 enum struct PluginConfig
 {
     bool      assumeBanned;    /**< Cached state of sm_bannedsprays_assume_banned. */
@@ -305,6 +345,14 @@ enum struct PluginConfig
 
     /**
      * Synchronizes all cached configuration values from their ConVars.
+     *
+     * @param cvAutoRemove       Handle to sm_bannedsprays_autoremove.
+     * @param cvTargetingRadius  Handle to sm_bannedsprays_targeting_radius.
+     * @param cvOcclusionRadius  Handle to sm_bannedsprays_occlusion_radius.
+     * @param cvAssumeBanned     Handle to sm_bannedsprays_assume_banned.
+     * @param cvDeleteLoc        Handle to sm_bannedsprays_delete_loc.
+     * @param cvAdminFlagBan     Handle to sm_bannedsprays_adminflag_ban.
+     * @param cvAdminFlagDelete  Handle to sm_bannedsprays_adminflag_delete.
      */
     void UpdateAll(ConVar cvAutoRemove, ConVar cvTargetingRadius, ConVar cvOcclusionRadius, ConVar cvAssumeBanned, ConVar cvDeleteLoc, ConVar cvAdminFlagBan, ConVar cvAdminFlagDelete)
     {
@@ -327,21 +375,7 @@ enum struct PluginConfig
      */
     void ParseDeleteLocConVar(ConVar convar)
     {
-        char buffer[LOCATION_MAXLENGTH];
-        convar.GetString(buffer, sizeof(buffer));
-
-        float parsed[3];
-        if (!StringToVector(buffer, parsed))
-        {
-            char name[64];
-            convar.GetName(name, sizeof(name));
-            LogError("Invalid vector '%s' for console variable '%s' (expected 'X Y Z'). Keeping previous value.", buffer, name);
-            return;
-        }
-
-        this.deleteLoc[0] = parsed[0];
-        this.deleteLoc[1] = parsed[1];
-        this.deleteLoc[2] = parsed[2];
+        RG_ParseVectorConVar(convar, this.deleteLoc);
     }
 }
 
@@ -373,6 +407,9 @@ TopMenuObject g_TopMenuUnban   = INVALID_TOPMENUOBJECT; /**< TopMenu handle for 
  * Plugin Metadata
  * ============================================================================ */
 
+/**
+ * SourceMod plugin metadata registration.
+ */
 public Plugin myinfo =
 {
     name        = PLUGIN_NAME,
@@ -438,12 +475,12 @@ public void OnPluginStart()
     g_cvOcclusionRadius.AddChangeHook(OnConVarChanged);
     g_cvAssumeBanned.AddChangeHook(OnConVarChanged);
 
-    AddCommandListener(OnCmdBanSpray, CMD_BANSPRAY);
-    AddCommandListener(OnCmdUnbanSpray, CMD_UNBANSPRAY);
-    AddCommandListener(OnCmdBanSpraySteamID, CMD_BANSPRAYID);
-    AddCommandListener(OnCmdDeleteSpray, CMD_DELETESPRAY);
-    AddCommandListener(OnUserCmdSpray, "say");
-    AddCommandListener(OnUserCmdSpray, "say_team");
+    // Register administrative commands with RegAdminCmd and player inspection with RegConsoleCmd.
+    RegAdminCmd(CMD_BANSPRAY, OnCmdBanSpray, FlagToBit(g_Config.adminFlagBan), "Ban a player from placing sprays");
+    RegAdminCmd(CMD_UNBANSPRAY, OnCmdUnbanSpray, FlagToBit(g_Config.adminFlagBan), "Unban a player from placing sprays");
+    RegAdminCmd(CMD_BANSPRAYID, OnCmdBanSpraySteamID, FlagToBit(g_Config.adminFlagBan), "Ban or unban a SteamID64 from placing sprays");
+    RegAdminCmd(CMD_DELETESPRAY, OnCmdDeleteSpray, FlagToBit(g_Config.adminFlagDelete), "Delete a player's active spray");
+    RegConsoleCmd(CMD_SPRAY, OnUserCmdSpray, "Display information about the spray under your crosshair");
 
     AutoExecConfig(true, "plugin.ban_player_sprays");
 
@@ -475,23 +512,7 @@ public void OnPluginEnd()
     TopMenu topmenu = GetAdminTopMenu();
     if (topmenu != null)
     {
-        if (g_TopMenuDelete != INVALID_TOPMENUOBJECT)
-        {
-            topmenu.Remove(g_TopMenuDelete);
-            g_TopMenuDelete = INVALID_TOPMENUOBJECT;
-        }
-
-        if (g_TopMenuBan != INVALID_TOPMENUOBJECT)
-        {
-            topmenu.Remove(g_TopMenuBan);
-            g_TopMenuBan = INVALID_TOPMENUOBJECT;
-        }
-
-        if (g_TopMenuUnban != INVALID_TOPMENUOBJECT)
-        {
-            topmenu.Remove(g_TopMenuUnban);
-            g_TopMenuUnban = INVALID_TOPMENUOBJECT;
-        }
+        RemoveAdminMenuItems(topmenu);
     }
 
     delete g_Cookie;
@@ -531,6 +552,8 @@ public void OnConfigsExecuted()
         g_cvAdminFlagBan,
         g_cvAdminFlagDelete
     );
+
+    SyncCommandOverrides();
 
     if (prevBanFlag != g_Config.adminFlagBan || prevDeleteFlag != g_Config.adminFlagDelete)
     {
@@ -584,8 +607,9 @@ public void OnClientPostAdminCheck(int client)
     {
         OnClientCookiesCached(client);
     }
-    else
+    else if (!g_Clients[client].pendingCookieSync)
     {
+        // Preserve any pending ban/unban applied between OnClientConnected() and cookie load.
         g_Clients[client].permission = SPRAY_PERMISSION_UNKNOWN;
     }
 }
@@ -636,7 +660,8 @@ public void OnClientCookiesCached(int client)
  */
 public void OnClientDisconnect(int client)
 {
-    if (!IsFakeClient(client))
+    // Only broadcast a Player Decal TempEnt if the client actually has an active spray.
+    if (!IsFakeClient(client) && g_Clients[client].hasSprayed)
     {
         g_Clients[client].DeleteSpray(0, g_Config.deleteLoc, false);
     }
@@ -676,6 +701,7 @@ public void OnConVarChanged(ConVar convar, const char[] oldValue, const char[] n
 
         if (prevFlag != g_Config.adminFlagBan)
         {
+            SyncCommandOverrides();
             TopMenu topmenu = GetAdminTopMenu();
             if (topmenu != null)
             {
@@ -690,6 +716,7 @@ public void OnConVarChanged(ConVar convar, const char[] oldValue, const char[] n
 
         if (prevFlag != g_Config.adminFlagDelete)
         {
+            SyncCommandOverrides();
             TopMenu topmenu = GetAdminTopMenu();
             if (topmenu != null)
             {
@@ -707,99 +734,33 @@ public void OnConVarChanged(ConVar convar, const char[] oldValue, const char[] n
     }
 }
 
-/**
- * Converts a string into a 3D float vector without mutating the caller's buffer.
- *
- * @param str     Input string containing three numeric coordinates.
- * @param vector  Output 3D float array (unmodified if parsing fails).
- * @return        True if three valid numeric coordinates were parsed, false otherwise.
- */
-bool StringToVector(const char[] str, float vector[3])
-{
-    char cleanStr[LOCATION_MAXLENGTH];
-    strcopy(cleanStr, sizeof(cleanStr), str);
-
-    ReplaceString(cleanStr, sizeof(cleanStr), ",", " ", false);
-    ReplaceString(cleanStr, sizeof(cleanStr), ";", " ", false);
-
-    while (ReplaceString(cleanStr, sizeof(cleanStr), "  ", " ", false) > 0)
-    {
-    }
-
-    TrimString(cleanStr);
-    if (cleanStr[0] == '\0')
-    {
-        return false;
-    }
-
-    char t_str[3][LOCATION_MAXLENGTH];
-    int count = ExplodeString(cleanStr, " ", t_str, sizeof(t_str), sizeof(t_str[]));
-    if (count != 3)
-    {
-        return false;
-    }
-
-    float parsed[3];
-    for (int i = 0; i < 3; i++)
-    {
-        int tokenLen = strlen(t_str[i]);
-        if (tokenLen == 0 || StringToFloatEx(t_str[i], parsed[i]) != tokenLen)
-        {
-            return false;
-        }
-    }
-
-    vector[0] = parsed[0];
-    vector[1] = parsed[1];
-    vector[2] = parsed[2];
-    return true;
-}
-
 /* ============================================================================
- * Command Listeners
+ * Admin & Console Commands
  * ============================================================================ */
 
 /**
- * Validates whether the caller (including server console when client == 0)
- * holds permission to execute the command, respecting admin_overrides.cfg.
- *
- * @param client        Client index executing the command (0 for server console).
- * @param command       Command name string (e.g. "sm_banspray").
- * @param requiredFlag  Default AdminFlag required if no command override exists.
- * @return              True if authorized, false otherwise (replies on denial).
+ * Synchronizes RegAdminCmd flag overrides with the parsed flag ConVars so
+ * sm_help and RegAdminCmd reflect sm_bannedsprays_adminflag_* without clobbering
+ * explicit entries in admin_overrides.cfg.
  */
-bool CanUseAdminSprayCommand(int client, const char[] command, AdminFlag requiredFlag)
+void SyncCommandOverrides()
 {
-    if (client == 0)
-    {
-        return true;
-    }
-
-    if (!IsValidClient(client))
-    {
-        return false;
-    }
-
-    if (!CheckCommandAccess(client, command, FlagToBit(requiredFlag)))
-    {
-        ReplyToCommand(client, "You do not have permission to use this command");
-        return false;
-    }
-
-    return true;
+    RG_SyncCommandOverride(CMD_BANSPRAY, g_Config.adminFlagBan);
+    RG_SyncCommandOverride(CMD_UNBANSPRAY, g_Config.adminFlagBan);
+    RG_SyncCommandOverride(CMD_BANSPRAYID, g_Config.adminFlagBan);
+    RG_SyncCommandOverride(CMD_DELETESPRAY, g_Config.adminFlagDelete);
 }
 
 /**
  * Callback for the sm_banspray admin command.
  *
  * @param client   Client index executing the command (0 for server console).
- * @param command  Command name string.
  * @param argc     Number of command arguments passed.
  * @return         Plugin_Handled to suppress further command processing.
  */
-public Action OnCmdBanSpray(int client, const char[] command, int argc)
+public Action OnCmdBanSpray(int client, int argc)
 {
-    if (!CanUseAdminSprayCommand(client, command, g_Config.adminFlagBan))
+    if (!RG_CanUseAdminCommand(client, CMD_BANSPRAY, g_Config.adminFlagBan))
     {
         return Plugin_Handled;
     }
@@ -834,13 +795,12 @@ public Action OnCmdBanSpray(int client, const char[] command, int argc)
  * Callback for the sm_banspray_steamid admin command.
  *
  * @param client   Client index executing the command (0 for server console).
- * @param command  Command name string.
  * @param argc     Number of command arguments passed.
  * @return         Plugin_Handled to suppress further command processing.
  */
-public Action OnCmdBanSpraySteamID(int client, const char[] command, int argc)
+public Action OnCmdBanSpraySteamID(int client, int argc)
 {
-    if (!CanUseAdminSprayCommand(client, command, g_Config.adminFlagBan))
+    if (!RG_CanUseAdminCommand(client, CMD_BANSPRAYID, g_Config.adminFlagBan))
     {
         return Plugin_Handled;
     }
@@ -855,7 +815,8 @@ public Action OnCmdBanSpraySteamID(int client, const char[] command, int argc)
     GetCmdArg(1, steamid, sizeof(steamid));
     TrimString(steamid);
 
-    if (g_RegexSteam64.Match(steamid) <= 0)
+    // Guard against null regex handle before matching SteamID64 input.
+    if (g_RegexSteam64 == null || g_RegexSteam64.Match(steamid) <= 0)
     {
         ReplyToCommand(client, "Invalid SteamID '%s': Expected SteamID64", steamid);
         return Plugin_Handled;
@@ -909,7 +870,15 @@ public Action OnCmdBanSpraySteamID(int client, const char[] command, int argc)
 
     if (client != 0 && !isBan && !CanSelfUnbanSpray(client))
     {
-        if (g_Clients[client].CacheAuth(g_RegexSteam64) && StrEqual(g_Clients[client].auth64, steamid))
+        // Fail closed if the caller's own SteamID64 cannot be verified (e.g., during a Steam auth outage)
+        // so a non-root admin cannot unban their own SteamID64 while unauthenticated.
+        if (!g_Clients[client].CacheAuth(g_RegexSteam64))
+        {
+            ReplyToCommand(client, "[Banned Sprays] Unable to verify your SteamID64; offline unban denied.");
+            return Plugin_Handled;
+        }
+
+        if (StrEqual(g_Clients[client].auth64, steamid))
         {
             ReplyToCommand(client, "[Banned Sprays] You cannot unban your own sprays.");
             return Plugin_Handled;
@@ -936,13 +905,12 @@ public Action OnCmdBanSpraySteamID(int client, const char[] command, int argc)
  * Callback for the sm_unbanspray admin command.
  *
  * @param client   Client index executing the command (0 for server console).
- * @param command  Command name string.
  * @param argc     Number of command arguments passed.
  * @return         Plugin_Handled to suppress further command processing.
  */
-public Action OnCmdUnbanSpray(int client, const char[] command, int argc)
+public Action OnCmdUnbanSpray(int client, int argc)
 {
-    if (!CanUseAdminSprayCommand(client, command, g_Config.adminFlagBan))
+    if (!RG_CanUseAdminCommand(client, CMD_UNBANSPRAY, g_Config.adminFlagBan))
     {
         return Plugin_Handled;
     }
@@ -981,13 +949,12 @@ public Action OnCmdUnbanSpray(int client, const char[] command, int argc)
  * Callback for the sm_deletespray admin command.
  *
  * @param client   Client index executing the command (0 for server console).
- * @param command  Command name string.
  * @param argc     Number of command arguments passed.
  * @return         Plugin_Handled to suppress further command processing.
  */
-public Action OnCmdDeleteSpray(int client, const char[] command, int argc)
+public Action OnCmdDeleteSpray(int client, int argc)
 {
-    if (!CanUseAdminSprayCommand(client, command, g_Config.adminFlagDelete))
+    if (!RG_CanUseAdminCommand(client, CMD_DELETESPRAY, g_Config.adminFlagDelete))
     {
         return Plugin_Handled;
     }
@@ -1005,6 +972,13 @@ public Action OnCmdDeleteSpray(int client, const char[] command, int argc)
             int target;
             if (GetTargetedSpray(client, target))
             {
+                // Enforce admin immunity on crosshair deletion to match FindTarget() behavior.
+                if (!CanUserTarget(client, target))
+                {
+                    ReplyToCommand(client, "[Banned Sprays] %t", "Unable to target");
+                    return Plugin_Handled;
+                }
+
                 g_Clients[target].DeleteSpray(client, g_Config.deleteLoc);
             }
         }
@@ -1031,28 +1005,23 @@ public Action OnCmdDeleteSpray(int client, const char[] command, int argc)
 }
 
 /**
- * Callback for the user !spray / /spray chat command.
+ * Callback for the user sm_spray (!spray / /spray) command.
  *
- * @param client   Client index sending the chat message.
- * @param command  Chat command name ("say" or "say_team").
+ * @param client   Client index executing the command.
  * @param argc     Number of command arguments passed.
- * @return         Plugin_Handled if the spray command was matched, Plugin_Continue otherwise.
+ * @return         Plugin_Handled to suppress further command processing.
  */
-public Action OnUserCmdSpray(int client, const char[] command, int argc)
+public Action OnUserCmdSpray(int client, int argc)
 {
-    if (argc < 1 || !IsValidClient(client))
+    if (client == 0)
     {
-        return Plugin_Continue;
+        ReplyToCommand(client, "This command can only be used in-game.");
+        return Plugin_Handled;
     }
 
-    char message[32];
-    GetCmdArgString(message, sizeof(message));
-    StripQuotes(message);
-    TrimString(message);
-
-    if (!StrEqual(message, "!spray", false) && !StrEqual(message, "/spray", false))
+    if (!IsValidClient(client))
     {
-        return Plugin_Continue;
+        return Plugin_Handled;
     }
 
     DisplaySpray(client);
@@ -1092,6 +1061,8 @@ public Action OnTempEntPlayerDecal(const char[] te_name, const int[] Players, in
 
     if (g_Config.occlusionRadius > 0.0)
     {
+        // Compare squared distances to avoid per-player SquareRoot() calls on every spray attempt.
+        float maxDistSq = g_Config.occlusionRadius * g_Config.occlusionRadius;
         for (int other = 1; other <= MaxClients; other++)
         {
             if (other == client || !IsClientInGame(other) || !g_Clients[other].hasSprayed)
@@ -1099,8 +1070,8 @@ public Action OnTempEntPlayerDecal(const char[] te_name, const int[] Players, in
                 continue;
             }
 
-            float distance = GetVectorDistance(location, g_Clients[other].location);
-            if (distance <= g_Config.occlusionRadius)
+            float distanceSq = GetVectorDistance(location, g_Clients[other].location, true);
+            if (distanceSq <= maxDistSq)
             {
                 PrintHintText(client, "%t", "Too Close");
                 return Plugin_Handled;
@@ -1203,13 +1174,36 @@ bool IsValidClient(int client)
  */
 bool GetTargetedSpray(int client, int &target)
 {
-    float location[3];
-    if (!GetPlayerAimPosition(client, location))
+    float maxDistSq = g_Config.targetingRadius * g_Config.targetingRadius;
+    if (maxDistSq <= 0.0)
     {
         return false;
     }
 
-    float best = g_Config.targetingRadius;
+    // Short-circuit before running an engine trace ray if no active sprays exist on the map.
+    bool hasAnySpray = false;
+    for (int other = 1; other <= MaxClients; other++)
+    {
+        if (IsValidClient(other) && g_Clients[other].hasSprayed)
+        {
+            hasAnySpray = true;
+            break;
+        }
+    }
+
+    if (!hasAnySpray)
+    {
+        return false;
+    }
+
+    float location[3];
+    if (!RG_GetClientAimPosition(client, location))
+    {
+        return false;
+    }
+
+    // Compare squared distances to avoid per-player SquareRoot() calls during spray lookup.
+    float bestSq    = maxDistSq;
     for (int other = 1; other <= MaxClients; other++)
     {
         if (!IsValidClient(other) || !g_Clients[other].hasSprayed)
@@ -1217,56 +1211,15 @@ bool GetTargetedSpray(int client, int &target)
             continue;
         }
 
-        float distance = GetVectorDistance(location, g_Clients[other].location);
-        if (distance < best)
+        float distanceSq = GetVectorDistance(location, g_Clients[other].location, true);
+        if (distanceSq < bestSq)
         {
-            best   = distance;
+            bestSq = distanceSq;
             target = other;
         }
     }
 
-    return best < g_Config.targetingRadius;
-}
-
-/**
- * Performs a raycast to find the world position under a client's crosshair.
- *
- * @param client  Client index.
- * @param vecPos  Output 3D world coordinates of the trace hit.
- * @return        True if the raycast hit a valid surface.
- */
-bool GetPlayerAimPosition(int client, float vecPos[3])
-{
-    if (!IsValidClient(client))
-    {
-        return false;
-    }
-
-    float vecAngles[3];
-    float vecOrigin[3];
-
-    GetClientEyePosition(client, vecOrigin);
-    GetClientEyeAngles(client, vecAngles);
-
-    Handle trace = TR_TraceRayFilterEx(vecOrigin, vecAngles, MASK_SHOT, RayType_Infinite, TraceEntityFilterPlayer);
-
-    if (TR_DidHit(trace))
-    {
-        TR_GetEndPosition(vecPos, trace);
-        delete trace;
-        return true;
-    }
-
-    delete trace;
-    return false;
-}
-
-/**
- * Filters out player entities during raycasts.
- */
-bool TraceEntityFilterPlayer(int entity, int contentsMask)
-{
-    return entity > MaxClients;
+    return bestSq < maxDistSq;
 }
 
 /* ============================================================================
@@ -1346,19 +1299,13 @@ void OnUserSettingsMenuEvent(Menu menu, MenuAction action, int param1, int param
 }
 
 /**
- * Registers or rebuilds the spray management items under Player Commands using
- * the latest parsed admin flags.
+ * Removes any registered spray management items from the admin TopMenu and
+ * resets their cached TopMenuObject handles.
  *
  * @param topmenu  Active admin TopMenu instance.
  */
-void RegisterAdminMenuItems(TopMenu topmenu)
+void RemoveAdminMenuItems(TopMenu topmenu)
 {
-    TopMenuObject playercmds = topmenu.FindCategory(ADMINMENU_PLAYERCOMMANDS);
-    if (playercmds == INVALID_TOPMENUOBJECT)
-    {
-        return;
-    }
-
     if (g_TopMenuDelete != INVALID_TOPMENUOBJECT)
     {
         topmenu.Remove(g_TopMenuDelete);
@@ -1376,6 +1323,23 @@ void RegisterAdminMenuItems(TopMenu topmenu)
         topmenu.Remove(g_TopMenuUnban);
         g_TopMenuUnban = INVALID_TOPMENUOBJECT;
     }
+}
+
+/**
+ * Registers or rebuilds the spray management items under Player Commands using
+ * the latest parsed admin flags.
+ *
+ * @param topmenu  Active admin TopMenu instance.
+ */
+void RegisterAdminMenuItems(TopMenu topmenu)
+{
+    TopMenuObject playercmds = topmenu.FindCategory(ADMINMENU_PLAYERCOMMANDS);
+    if (playercmds == INVALID_TOPMENUOBJECT)
+    {
+        return;
+    }
+
+    RemoveAdminMenuItems(topmenu);
 
     g_TopMenuDelete = topmenu.AddItem("ban-sprays-delete", OnAdminDeleteSprayMenu, playercmds, CMD_DELETESPRAY, g_Config.adminFlagDelete);
     if (g_TopMenuDelete == INVALID_TOPMENUOBJECT)
@@ -1437,7 +1401,7 @@ void OnAdminDeleteSprayMenu(TopMenu topmenu, TopMenuAction action, TopMenuObject
 
         case TopMenuAction_SelectOption:
         {
-            if (!CanUseAdminSprayCommand(admin, CMD_DELETESPRAY, g_Config.adminFlagDelete))
+            if (!RG_CanUseAdminCommand(admin, CMD_DELETESPRAY, g_Config.adminFlagDelete))
             {
                 return;
             }
@@ -1445,6 +1409,13 @@ void OnAdminDeleteSprayMenu(TopMenu topmenu, TopMenuAction action, TopMenuObject
             int target;
             if (GetTargetedSpray(admin, target))
             {
+                // Enforce admin immunity on Admin Menu crosshair deletion to match GetMenuItemTarget().
+                if (!CanUserTarget(admin, target))
+                {
+                    PrintToChat(admin, "[Banned Sprays] %t", "Unable to target");
+                    return;
+                }
+
                 g_Clients[target].DeleteSpray(admin, g_Config.deleteLoc);
             }
         }
@@ -1473,7 +1444,7 @@ void OnAdminBanSprayMenu(TopMenu topmenu, TopMenuAction action, TopMenuObject to
 
         case TopMenuAction_SelectOption:
         {
-            if (!CanUseAdminSprayCommand(admin, CMD_BANSPRAY, g_Config.adminFlagBan))
+            if (!RG_CanUseAdminCommand(admin, CMD_BANSPRAY, g_Config.adminFlagBan))
             {
                 return;
             }
@@ -1569,7 +1540,7 @@ void OnAdminUnbanSprayMenu(TopMenu topmenu, TopMenuAction action, TopMenuObject 
 
         case TopMenuAction_SelectOption:
         {
-            if (!CanUseAdminSprayCommand(admin, CMD_UNBANSPRAY, g_Config.adminFlagBan))
+            if (!RG_CanUseAdminCommand(admin, CMD_UNBANSPRAY, g_Config.adminFlagBan))
             {
                 return;
             }
@@ -1615,6 +1586,13 @@ void OnUnbanSprayMenuEvent(Menu menu, MenuAction action, int admin, int param2)
             int target;
             if (GetMenuItemTarget(menu, param2, admin, target))
             {
+                // Re-verify self-unban permission at selection time in case flags changed while the menu was open.
+                if (target == admin && !CanSelfUnbanSpray(admin))
+                {
+                    PrintToChat(admin, "[Banned Sprays] You cannot unban your own sprays.");
+                    return;
+                }
+
                 g_Clients[target].Unban(admin, g_Cookie, g_RegexSteam64);
             }
         }
@@ -1731,5 +1709,11 @@ bool CanSelfUnbanSpray(int client)
     }
 
     AdminId admin = GetUserAdmin(client);
+    // Guard against INVALID_ADMIN_ID so non-admins never trigger a SourceMod handle exception.
+    if (admin == INVALID_ADMIN_ID)
+    {
+        return false;
+    }
+
     return admin.HasFlag(Admin_Root, Access_Effective);
 }
