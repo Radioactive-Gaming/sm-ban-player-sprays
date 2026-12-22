@@ -897,7 +897,8 @@ public Action OnCmdBanSpraySteamID(int client, const char[] command, int argc)
     GetCmdArg(1, steamid, sizeof(steamid));
     TrimString(steamid);
 
-    if (g_RegexSteam64.Match(steamid) <= 0)
+    // Guard against null regex handle before matching SteamID64 input.
+    if (g_RegexSteam64 == null || g_RegexSteam64.Match(steamid) <= 0)
     {
         ReplyToCommand(client, "Invalid SteamID '%s': Expected SteamID64", steamid);
         return Plugin_Handled;
