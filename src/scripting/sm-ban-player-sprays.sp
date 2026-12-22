@@ -1157,6 +1157,8 @@ public Action OnTempEntPlayerDecal(const char[] te_name, const int[] Players, in
 
     if (g_Config.occlusionRadius > 0.0)
     {
+        // Compare squared distances to avoid per-player SquareRoot() calls on every spray attempt.
+        float maxDistSq = g_Config.occlusionRadius * g_Config.occlusionRadius;
         for (int other = 1; other <= MaxClients; other++)
         {
             if (other == client || !IsClientInGame(other) || !g_Clients[other].hasSprayed)
@@ -1164,8 +1166,8 @@ public Action OnTempEntPlayerDecal(const char[] te_name, const int[] Players, in
                 continue;
             }
 
-            float distance = GetVectorDistance(location, g_Clients[other].location);
-            if (distance <= g_Config.occlusionRadius)
+            float distanceSq = GetVectorDistance(location, g_Clients[other].location, true);
+            if (distanceSq <= maxDistSq)
             {
                 PrintHintText(client, "%t", "Too Close");
                 return Plugin_Handled;
@@ -1274,7 +1276,9 @@ bool GetTargetedSpray(int client, int &target)
         return false;
     }
 
-    float best = g_Config.targetingRadius;
+    // Compare squared distances to avoid per-player SquareRoot() calls during spray lookup.
+    float maxDistSq = g_Config.targetingRadius * g_Config.targetingRadius;
+    float bestSq    = maxDistSq;
     for (int other = 1; other <= MaxClients; other++)
     {
         if (!IsValidClient(other) || !g_Clients[other].hasSprayed)
@@ -1282,15 +1286,15 @@ bool GetTargetedSpray(int client, int &target)
             continue;
         }
 
-        float distance = GetVectorDistance(location, g_Clients[other].location);
-        if (distance < best)
+        float distanceSq = GetVectorDistance(location, g_Clients[other].location, true);
+        if (distanceSq < bestSq)
         {
-            best   = distance;
+            bestSq = distanceSq;
             target = other;
         }
     }
 
-    return best < g_Config.targetingRadius;
+    return bestSq < maxDistSq;
 }
 
 /**
