@@ -678,7 +678,8 @@ public void OnClientCookiesCached(int client)
  */
 public void OnClientDisconnect(int client)
 {
-    if (!IsFakeClient(client))
+    // Only broadcast a Player Decal TempEnt if the client actually has an active spray.
+    if (!IsFakeClient(client) && g_Clients[client].hasSprayed)
     {
         g_Clients[client].DeleteSpray(0, g_Config.deleteLoc, false);
     }
