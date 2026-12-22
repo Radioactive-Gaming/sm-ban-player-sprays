@@ -522,23 +522,7 @@ public void OnPluginEnd()
     TopMenu topmenu = GetAdminTopMenu();
     if (topmenu != null)
     {
-        if (g_TopMenuDelete != INVALID_TOPMENUOBJECT)
-        {
-            topmenu.Remove(g_TopMenuDelete);
-            g_TopMenuDelete = INVALID_TOPMENUOBJECT;
-        }
-
-        if (g_TopMenuBan != INVALID_TOPMENUOBJECT)
-        {
-            topmenu.Remove(g_TopMenuBan);
-            g_TopMenuBan = INVALID_TOPMENUOBJECT;
-        }
-
-        if (g_TopMenuUnban != INVALID_TOPMENUOBJECT)
-        {
-            topmenu.Remove(g_TopMenuUnban);
-            g_TopMenuUnban = INVALID_TOPMENUOBJECT;
-        }
+        RemoveAdminMenuItems(topmenu);
     }
 
     delete g_Cookie;
@@ -1419,19 +1403,13 @@ void OnUserSettingsMenuEvent(Menu menu, MenuAction action, int param1, int param
 }
 
 /**
- * Registers or rebuilds the spray management items under Player Commands using
- * the latest parsed admin flags.
+ * Removes any registered spray management items from the admin TopMenu and
+ * resets their cached TopMenuObject handles.
  *
  * @param topmenu  Active admin TopMenu instance.
  */
-void RegisterAdminMenuItems(TopMenu topmenu)
+void RemoveAdminMenuItems(TopMenu topmenu)
 {
-    TopMenuObject playercmds = topmenu.FindCategory(ADMINMENU_PLAYERCOMMANDS);
-    if (playercmds == INVALID_TOPMENUOBJECT)
-    {
-        return;
-    }
-
     if (g_TopMenuDelete != INVALID_TOPMENUOBJECT)
     {
         topmenu.Remove(g_TopMenuDelete);
@@ -1449,6 +1427,23 @@ void RegisterAdminMenuItems(TopMenu topmenu)
         topmenu.Remove(g_TopMenuUnban);
         g_TopMenuUnban = INVALID_TOPMENUOBJECT;
     }
+}
+
+/**
+ * Registers or rebuilds the spray management items under Player Commands using
+ * the latest parsed admin flags.
+ *
+ * @param topmenu  Active admin TopMenu instance.
+ */
+void RegisterAdminMenuItems(TopMenu topmenu)
+{
+    TopMenuObject playercmds = topmenu.FindCategory(ADMINMENU_PLAYERCOMMANDS);
+    if (playercmds == INVALID_TOPMENUOBJECT)
+    {
+        return;
+    }
+
+    RemoveAdminMenuItems(topmenu);
 
     g_TopMenuDelete = topmenu.AddItem("ban-sprays-delete", OnAdminDeleteSprayMenu, playercmds, CMD_DELETESPRAY, g_Config.adminFlagDelete);
     if (g_TopMenuDelete == INVALID_TOPMENUOBJECT)
