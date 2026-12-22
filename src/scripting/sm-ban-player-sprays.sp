@@ -135,6 +135,12 @@ enum struct Client
             return false;
         }
 
+        // Fast-path when a valid SteamID64 is already cached for this connection.
+        if (this.auth64[0] != '\0')
+        {
+            return true;
+        }
+
         char auth64[STEAMID64_LENGTH];
         if (GetClientAuthId(this.index, AuthId_SteamID64, auth64, sizeof(auth64), true))
         {
