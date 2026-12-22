@@ -3,7 +3,7 @@
 
 # Project metadata (kept aligned with plugin version 1.1.0 without altering source version).
 PROJECT_NAME           = "Banned Sprays"
-PROJECT_NUMBER         = "1.1.0"
+PROJECT_NUMBER         = "1.2.0"
 PROJECT_BRIEF          = "SourceMod 1.12 Spray Deletion and Ban Management Plugin"
 
 # Output directory inside build/ so generated artifacts never pollute tracked source trees.
