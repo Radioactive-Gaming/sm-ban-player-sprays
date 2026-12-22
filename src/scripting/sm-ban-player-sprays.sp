@@ -1659,6 +1659,13 @@ void OnUnbanSprayMenuEvent(Menu menu, MenuAction action, int admin, int param2)
             int target;
             if (GetMenuItemTarget(menu, param2, admin, target))
             {
+                // Re-verify self-unban permission at selection time in case flags changed while the menu was open.
+                if (target == admin && !CanSelfUnbanSpray(admin))
+                {
+                    PrintToChat(admin, "[Banned Sprays] You cannot unban your own sprays.");
+                    return;
+                }
+
                 g_Clients[target].Unban(admin, g_Cookie, g_RegexSteam64);
             }
         }
@@ -1775,5 +1782,11 @@ bool CanSelfUnbanSpray(int client)
     }
 
     AdminId admin = GetUserAdmin(client);
+    // Guard against INVALID_ADMIN_ID so non-admins never trigger a SourceMod handle exception.
+    if (admin == INVALID_ADMIN_ID)
+    {
+        return false;
+    }
+
     return admin.HasFlag(Admin_Root, Access_Effective);
 }
