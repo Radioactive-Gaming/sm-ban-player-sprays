@@ -96,6 +96,18 @@ jobs:
           tar -xzf /tmp/sm/sourcemod.tar.gz -C /tmp/sm addons/sourcemod/scripting/spcomp64 addons/sourcemod/scripting/include
           chmod +x /tmp/sm/addons/sourcemod/scripting/spcomp64
 
+      # Download required shared RG include libraries directly from the official
+      # Radioactive-Gaming/rg-sourcemod-libraries repository.
+      - name: Download shared RG SourceMod libraries
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/rg/include
+          RG_RAW_BASE="https://githubusercontent.com"
+          for lib in rg_command_utils.inc rg_trace_utils.inc rg_vector_utils.inc; do
+            echo "Downloading ${lib}..."
+            curl -fsSL "${RG_RAW_BASE}/${lib}" -o "/tmp/rg/include/${lib}"
+          done
+
       # Discover and compile every .sp file under src/scripting using spcomp64 with -E
       # (treat all warnings as errors) to guarantee strict SourcePawn 1.12 64-bit compliance.
       - name: Compile all plugins with spcomp64 (treat warnings as errors)
@@ -104,6 +116,7 @@ jobs:
           mkdir -p build/addons/sourcemod/plugins
           SPCOMP="/tmp/sm/addons/sourcemod/scripting/spcomp64"
           SM_INC="/tmp/sm/addons/sourcemod/scripting/include"
+          RG_INC="/tmp/rg/include"
           LOCAL_INC="src/scripting/include"
 
           # Prioritize repository-local headers ahead of extracted SourceMod includes.
@@ -111,6 +124,7 @@ jobs:
           if [ -d "${LOCAL_INC}" ]; then
             INC_ARGS+=("-i${LOCAL_INC}")
           fi
+          INC_ARGS+=("-i${RG_INC}")
           INC_ARGS+=("-i${SM_INC}")
 
           # Recursively discover all .sp files in src/scripting and fail immediately if none exist.

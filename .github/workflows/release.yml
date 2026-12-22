@@ -90,6 +90,16 @@ jobs:
           tar -xzf /tmp/sm/sourcemod.tar.gz -C /tmp/sm addons/sourcemod/scripting/spcomp64 addons/sourcemod/scripting/include
           chmod +x /tmp/sm/addons/sourcemod/scripting/spcomp64
 
+      # Download required shared RG include libraries directly from Radioactive-Gaming/rg-sourcemod-libraries.
+      - name: Download shared RG SourceMod libraries
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/rg/include
+          RG_RAW_BASE="https://githubusercontent.com"
+          for lib in rg_command_utils.inc rg_trace_utils.inc rg_vector_utils.inc; do
+            curl -fsSL "${RG_RAW_BASE}/${lib}" -o "/tmp/rg/include/${lib}"
+          done
+
       # Compile all SourcePawn plugins with spcomp64 -E and verify SMX magic headers.
       - name: Compile all plugins with spcomp64 (treat warnings as errors)
         run: |
@@ -97,6 +107,7 @@ jobs:
           mkdir -p build/package/addons/sourcemod/plugins
           SPCOMP="/tmp/sm/addons/sourcemod/scripting/spcomp64"
           SM_INC="/tmp/sm/addons/sourcemod/scripting/include"
+          RG_INC="/tmp/rg/include"
           LOCAL_INC="src/scripting/include"
 
           # Prioritize repository-local headers ahead of extracted SourceMod includes.
@@ -104,6 +115,7 @@ jobs:
           if [ -d "${LOCAL_INC}" ]; then
             INC_ARGS+=("-i${LOCAL_INC}")
           fi
+          INC_ARGS+=("-i${RG_INC}")
           INC_ARGS+=("-i${SM_INC}")
 
           mapfile -d '' SP_FILES < <(find src/scripting -type f -name '*.sp' -print0)
