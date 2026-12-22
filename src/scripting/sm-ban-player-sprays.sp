@@ -1048,6 +1048,13 @@ public Action OnCmdDeleteSpray(int client, const char[] command, int argc)
             int target;
             if (GetTargetedSpray(client, target))
             {
+                // Enforce admin immunity on crosshair deletion to match FindTarget() behavior.
+                if (!CanUserTarget(client, target))
+                {
+                    ReplyToCommand(client, "[Banned Sprays] %t", "Unable to target");
+                    return Plugin_Handled;
+                }
+
                 g_Clients[target].DeleteSpray(client, g_Config.deleteLoc);
             }
         }
@@ -1492,6 +1499,13 @@ void OnAdminDeleteSprayMenu(TopMenu topmenu, TopMenuAction action, TopMenuObject
             int target;
             if (GetTargetedSpray(admin, target))
             {
+                // Enforce admin immunity on Admin Menu crosshair deletion to match GetMenuItemTarget().
+                if (!CanUserTarget(admin, target))
+                {
+                    PrintToChat(admin, "[Banned Sprays] %t", "Unable to target");
+                    return;
+                }
+
                 g_Clients[target].DeleteSpray(admin, g_Config.deleteLoc);
             }
         }
