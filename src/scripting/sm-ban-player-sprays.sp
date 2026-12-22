@@ -952,7 +952,15 @@ public Action OnCmdBanSpraySteamID(int client, const char[] command, int argc)
 
     if (client != 0 && !isBan && !CanSelfUnbanSpray(client))
     {
-        if (g_Clients[client].CacheAuth(g_RegexSteam64) && StrEqual(g_Clients[client].auth64, steamid))
+        // Fail closed if the caller's own SteamID64 cannot be verified (e.g., during a Steam auth outage)
+        // so a non-root admin cannot unban their own SteamID64 while unauthenticated.
+        if (!g_Clients[client].CacheAuth(g_RegexSteam64))
+        {
+            ReplyToCommand(client, "[Banned Sprays] Unable to verify your SteamID64; offline unban denied.");
+            return Plugin_Handled;
+        }
+
+        if (StrEqual(g_Clients[client].auth64, steamid))
         {
             ReplyToCommand(client, "[Banned Sprays] You cannot unban your own sprays.");
             return Plugin_Handled;
