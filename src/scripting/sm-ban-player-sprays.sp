@@ -1254,6 +1254,28 @@ bool IsValidClient(int client)
  */
 bool GetTargetedSpray(int client, int &target)
 {
+    float maxDistSq = g_Config.targetingRadius * g_Config.targetingRadius;
+    if (maxDistSq <= 0.0)
+    {
+        return false;
+    }
+
+    // Short-circuit before running an engine trace ray if no active sprays exist on the map.
+    bool hasAnySpray = false;
+    for (int other = 1; other <= MaxClients; other++)
+    {
+        if (IsValidClient(other) && g_Clients[other].hasSprayed)
+        {
+            hasAnySpray = true;
+            break;
+        }
+    }
+
+    if (!hasAnySpray)
+    {
+        return false;
+    }
+
     float location[3];
     if (!GetPlayerAimPosition(client, location))
     {
@@ -1261,7 +1283,6 @@ bool GetTargetedSpray(int client, int &target)
     }
 
     // Compare squared distances to avoid per-player SquareRoot() calls during spray lookup.
-    float maxDistSq = g_Config.targetingRadius * g_Config.targetingRadius;
     float bestSq    = maxDistSq;
     for (int other = 1; other <= MaxClients; other++)
     {
