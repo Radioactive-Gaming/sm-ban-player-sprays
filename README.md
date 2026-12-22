@@ -16,18 +16,16 @@ A lightweight SourceMod plugin that lets server administrators delete player spr
 ---
 
 ## Requirements
-* **Game:** Team Fortress 2 (or compatible Source engine game)
-* **SourceMod:** 1.12 or newer
-* **Extensions / Plugins:** `clientprefs` (included with SourceMod), `adminmenu` (optional, for `!admin` menu integration)
-
----
+* **Game:** Team Fortress 2 or compatible Source engine title
+* **Server OS:** Debian 13.8 (64-bit) or compatible 64-bit Linux host
+* **SourceMod:** 1.12 or newer (64-bit)
+* **Dependencies:** `clientprefs` (bundled) and `adminmenu` (optional)
 
 ## Installation
-1. Download or compile `sm-ban-player-sprays.smx`.
-2. Place `sm-ban-player-sprays.smx` into `addons/sourcemod/plugins/`.
-3. Copy `translations/ban_player_sprays.phrases.txt` into `addons/sourcemod/translations/`.
-4. Restart the server, change the map, or run `sm plugins load sm-ban-player-sprays`.
-5. Edit the auto-generated configuration file at `cfg/sourcemod/plugin.ban_player_sprays.cfg` as needed.
+1. Grab the release archive and checksum file from GitHub Releases, or compile locally.
+2. Check integrity via `sha256sum -c SHA256SUMS`, then unpack `addons/` into your game directory (`addons/sourcemod/plugins/sm-ban-player-sprays.smx` and `addons/sourcemod/translations/`).
+3. Restart your server, switch maps, or execute `sm plugins load sm-ban-player-sprays`.
+4. Adjust options in `cfg/sourcemod/plugin.ban_player_sprays.cfg` once generated.
 
 ---
 
@@ -82,10 +80,22 @@ L 12/10/2026 - 00:17:22: [sm-ban-player-sprays.smx] "Console<0><Console><Console
 ---
 
 ## Compiling from Source
-1. Copy `scripting/sm-ban-player-sprays.sp` into your SourceMod `addons/sourcemod/scripting/` folder.
-2. Run the SourcePawn compiler:
+Run the build script from the repository root. It automatically downloads SourceMod 1.12 if it isn't installed locally (or pass `--spcomp64` to use your own compiler):
    ```bash
-   ./spcomp64 sm-ban-player-sprays.sp -o../plugins/sm-ban-player-sprays.smx
+   ./scripts/build.sh --spcomp64 /path/to/sourcemod/scripting/spcomp64
+   ```
+### Manual Checks
+1. Check SourcePawn 1.12 syntax and documentation comments:
+   ```bash
+   python3 scripts/lint_sourcepawn.py src/scripting
+   ```
+2. Validate translation key and format-specifier parity across all languages:
+   ```bash
+   python3 scripts/validate_translations.py src/translations
+   ```
+3. Compile with the 64-bit SourcePawn compiler:
+   ```bash
+   /path/to/sourcemod/scripting/spcomp64 src/scripting/sm-ban-player-sprays.sp -isrc/scripting/include -i/path/to/sourcemod/scripting/include --require-semicolons -O2 -E -o sm-ban-player-sprays.smx
    ```
 
 ---
