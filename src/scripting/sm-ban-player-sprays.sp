@@ -26,22 +26,21 @@
 #define PLUGIN_VERSION     "1.1.0"
 
 /**
- * Cookies are an empty string by default, this plugin is written so that *any*
- * value other than this default indicates a ban. It only sets the cookie to
- * "banned" for clarity when inspecting the database.
+ * ClientPrefs cookie identifier and sentinel values. Any non-empty cookie value
+ * indicates a spray ban; "banned" is written explicitly for database clarity.
  */
-#define COOKIE_IDENTIFIER    "banned-spray"
-#define COOKIE_VALUE_ALLOWED ""
-#define COOKIE_VALUE_BANNED  "banned"
-#define COOKIE_VALUE_LENGTH  8
+#define COOKIE_IDENTIFIER    "banned-spray" /**< ClientPrefs cookie name. */
+#define COOKIE_VALUE_ALLOWED ""             /**< Cookie value indicating sprays are allowed. */
+#define COOKIE_VALUE_BANNED  "banned"       /**< Cookie value indicating sprays are banned. */
+#define COOKIE_VALUE_LENGTH  8              /**< Buffer size for cookie string values. */
 
-#define CMD_BANSPRAY    "sm_banspray"
-#define CMD_BANSPRAYID  "sm_banspray_steamid"
-#define CMD_DELETESPRAY "sm_deletespray"
-#define CMD_UNBANSPRAY  "sm_unbanspray"
+#define CMD_BANSPRAY    "sm_banspray"         /**< Command name for banning online player sprays. */
+#define CMD_BANSPRAYID  "sm_banspray_steamid" /**< Command name for banning/unbanning by SteamID64. */
+#define CMD_DELETESPRAY "sm_deletespray"      /**< Command name for deleting active sprays. */
+#define CMD_UNBANSPRAY  "sm_unbanspray"       /**< Command name for unbanning online player sprays. */
 
-#define LOCATION_MAXLENGTH 64
-#define STEAMID64_LENGTH   32
+#define LOCATION_MAXLENGTH 64 /**< Buffer size for serialized 3D coordinate strings. */
+#define STEAMID64_LENGTH   32 /**< Buffer size for 17-digit SteamID64 strings. */
 
 static_assert(
     COOKIE_VALUE_LENGTH >= sizeof(COOKIE_VALUE_BANNED),
@@ -57,13 +56,19 @@ static_assert(
  * Data Structures
  * ============================================================================ */
 
+/**
+ * @brief Represents the cached spray permission state for a client slot.
+ */
 enum SprayPermission
 {
-    SPRAY_PERMISSION_UNKNOWN,
-    SPRAY_PERMISSION_BANNED,
-    SPRAY_PERMISSION_ALLOWED
+    SPRAY_PERMISSION_UNKNOWN, /**< ClientPrefs cookies have not finished loading yet. */
+    SPRAY_PERMISSION_BANNED,  /**< Client is banned from placing sprays. */
+    SPRAY_PERMISSION_ALLOWED  /**< Client is allowed to place sprays. */
 }
 
+/**
+ * @brief Per-client spray tracking, SteamID64 cache, and ban persistence state.
+ */
 enum struct Client
 {
     int             index;                    /**< Client slot index (1 to MaxClients). */
@@ -251,6 +256,9 @@ enum struct Client
     }
 }
 
+/**
+ * @brief Cached plugin ConVar settings and parsed permission flags.
+ */
 enum struct PluginConfig
 {
     bool      assumeBanned;    /**< Cached state of sm_bannedsprays_assume_banned. */
@@ -305,6 +313,14 @@ enum struct PluginConfig
 
     /**
      * Synchronizes all cached configuration values from their ConVars.
+     *
+     * @param cvAutoRemove       Handle to sm_bannedsprays_autoremove.
+     * @param cvTargetingRadius  Handle to sm_bannedsprays_targeting_radius.
+     * @param cvOcclusionRadius  Handle to sm_bannedsprays_occlusion_radius.
+     * @param cvAssumeBanned     Handle to sm_bannedsprays_assume_banned.
+     * @param cvDeleteLoc        Handle to sm_bannedsprays_delete_loc.
+     * @param cvAdminFlagBan     Handle to sm_bannedsprays_adminflag_ban.
+     * @param cvAdminFlagDelete  Handle to sm_bannedsprays_adminflag_delete.
      */
     void UpdateAll(ConVar cvAutoRemove, ConVar cvTargetingRadius, ConVar cvOcclusionRadius, ConVar cvAssumeBanned, ConVar cvDeleteLoc, ConVar cvAdminFlagBan, ConVar cvAdminFlagDelete)
     {
@@ -373,6 +389,9 @@ TopMenuObject g_TopMenuUnban   = INVALID_TOPMENUOBJECT; /**< TopMenu handle for 
  * Plugin Metadata
  * ============================================================================ */
 
+/**
+ * SourceMod plugin metadata registration.
+ */
 public Plugin myinfo =
 {
     name        = PLUGIN_NAME,
@@ -1263,6 +1282,10 @@ bool GetPlayerAimPosition(int client, float vecPos[3])
 
 /**
  * Filters out player entities during raycasts.
+ *
+ * @param entity        Entity index hit by the trace ray.
+ * @param contentsMask  Contents mask flags used for the trace.
+ * @return              True if the entity is a non-player world/brush entity, false otherwise.
  */
 bool TraceEntityFilterPlayer(int entity, int contentsMask)
 {
