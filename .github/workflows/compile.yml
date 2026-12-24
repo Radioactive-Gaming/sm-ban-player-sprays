@@ -108,7 +108,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p /tmp/rg/include
-          RG_RAW_BASE="https://raw.githubusercontent.com"
+          RG_RAW_BASE="https://raw.githubusercontent.com/Radioactive-Gaming/rg-sourcemod-libraries/main/src/scripting/include"
           for lib in rg_command_utils.inc rg_trace_utils.inc rg_vector_utils.inc; do
             echo "Downloading ${lib}..."
             curl -fsSL "${RG_RAW_BASE}/${lib}" -o "/tmp/rg/include/${lib}"
