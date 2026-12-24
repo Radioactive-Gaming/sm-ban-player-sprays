@@ -206,7 +206,7 @@ fi
 if [ -z "${RG_INC}" ]; then
     RG_INC="${REPO_ROOT}/.sm-cache/rg-sourcemod-libraries/include"
     mkdir -p "${RG_INC}"
-    RG_RAW_HOST="githubusercontent.com"
+    RG_RAW_HOST="raw.githubusercontent.com"
     RG_RAW_BASE="https://${RG_RAW_HOST}/Radioactive-Gaming/rg-sourcemod-libraries/main/src/scripting/include"
     for rg_lib in rg_command_utils.inc rg_trace_utils.inc rg_vector_utils.inc; do
         echo "==> Fetching ${rg_lib} from Radioactive-Gaming/rg-sourcemod-libraries..."
