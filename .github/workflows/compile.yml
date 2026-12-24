@@ -38,6 +38,7 @@ jobs:
     steps:
       # Check out repository contents using the official GitHub first-party action.
       - name: Checkout repository
+<<<<<<< HEAD
         run: |
           git config --global --add safe.directory "$PWD"
           [ "${#GITHUB_SHA}" -eq 64 ] && OBJ_FMT="sha256" || OBJ_FMT="sha1"
@@ -45,6 +46,9 @@ jobs:
           git remote add origin "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
           git fetch --depth=1 origin "${{ github.sha }}"
           git checkout FETCH_HEAD
+=======
+        uses: actions/checkout@v7
+>>>>>>> origin/main
 
       # Enforce strict Unix LF line endings across repository files and validate
       # SourceMod KeyValues translation files before compiling.
