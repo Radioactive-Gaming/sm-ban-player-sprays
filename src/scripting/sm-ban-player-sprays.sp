@@ -47,7 +47,7 @@
 #define PLUGIN_DESCRIPTION "Delete sprays and ban players from using sprays"
 #define PLUGIN_NAME        "Banned Sprays"
 #define PLUGIN_URL         "https://github.com/Radioactive-Gaming/sm-ban-player-sprays"
-#define PLUGIN_VERSION     "1.2.1"
+#define PLUGIN_VERSION     "1.2.2"
 
 /**
  * ClientPrefs cookie identifier and sentinel values. Any non-empty cookie value
