@@ -134,7 +134,7 @@ enum struct Client
      */
     bool CacheAuth(Regex steamidRegex)
     {
-        if (IsFakeClient(this.index))
+        if (this.index <= 0 || this.index > MaxClients || !IsClientConnected(this.index) || IsFakeClient(this.index))
         {
             return false;
         }
@@ -1401,7 +1401,7 @@ void OnAdminDeleteSprayMenu(TopMenu topmenu, TopMenuAction action, TopMenuObject
 
         case TopMenuAction_SelectOption:
         {
-            if (!RG_CanUseAdminCommand(admin, CMD_DELETESPRAY, g_Config.adminFlagDelete))
+            if (!IsValidClient(admin) || !RG_CanUseAdminCommand(admin, CMD_DELETESPRAY, g_Config.adminFlagDelete))
             {
                 return;
             }
@@ -1492,6 +1492,11 @@ void OnBanSprayMenuEvent(Menu menu, MenuAction action, int admin, int param2)
     {
         case MenuAction_Select:
         {
+            if (!IsValidClient(admin))
+            {
+                return;
+            }
+
             int target;
             if (GetMenuItemTarget(menu, param2, admin, target))
             {
@@ -1583,6 +1588,11 @@ void OnUnbanSprayMenuEvent(Menu menu, MenuAction action, int admin, int param2)
     {
         case MenuAction_Select:
         {
+            if (!IsValidClient(admin))
+            {
+                return;
+            }
+
             int target;
             if (GetMenuItemTarget(menu, param2, admin, target))
             {
@@ -1706,6 +1716,11 @@ bool CanSelfUnbanSpray(int client)
     if (client == 0)
     {
         return true;
+    }
+
+    if (!IsValidClient(client))
+    {
+        return false;
     }
 
     AdminId admin = GetUserAdmin(client);
